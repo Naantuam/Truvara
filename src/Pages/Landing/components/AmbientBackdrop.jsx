@@ -35,14 +35,14 @@ export default function AmbientBackdrop() {
       {clouds.map((c, i) => (
         <div
           key={`cloud-${i}`}
-          className="absolute rounded-full bg-white/80 dark:bg-white/80 ring-4 ring-white/40 dark:ring-0 blur-lg animate-drift-cloud"
+          className="absolute rounded-full bg-white/80 ring-4 ring-white/40 blur-lg animate-drift-cloud"
           style={{ top: c.top, left: c.left, right: c.right, width: c.size, height: c.size, animationDuration: c.duration, animationDelay: c.delay }}
         />
       ))}
       {leaves.map((l, i) => (
         <Leaf
           key={`leaf-${i}`}
-          className="absolute text-brand-500/70 dark:text-gold-300/80 animate-drift-leaf"
+          className="absolute text-brand-500/70 animate-drift-leaf"
           style={{
             top: l.top,
             left: l.left,

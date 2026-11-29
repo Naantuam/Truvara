@@ -76,47 +76,52 @@ export default function Hero() {
   const rotatingWord = useTypewriterCycle(HERO_ROTATING_WORDS);
 
   return (
-    <Section className="pt-16 sm:pt-24 pb-12 sm:pb-16 overflow-hidden">
+    <>
+    {/* Fills the first screen on every device (less the nav bar above it);
+        the product preview follows as its own full screen. */}
+    <Section className="min-h-[calc(100svh-5rem)] pt-10 sm:pt-16 pb-12 sm:pb-16 overflow-hidden">
       <div className="relative max-w-3xl mx-auto text-center">
         <GoldVinePattern
-          className="hidden lg:block absolute right-[calc(100%+1rem)] top-1/2 -translate-y-1/2 w-36 h-auto text-gold-500/40 dark:text-gold-300/25 pointer-events-none"
+          className="hidden lg:block absolute right-[calc(100%+1rem)] top-1/2 -translate-y-1/2 w-36 h-auto text-gold-500/40 pointer-events-none"
         />
         <GoldVinePattern
           flip
-          className="hidden lg:block absolute left-[calc(100%+1rem)] top-1/2 -translate-y-1/2 w-36 h-auto text-gold-500/40 dark:text-gold-300/25 pointer-events-none"
+          className="hidden lg:block absolute left-[calc(100%+1rem)] top-1/2 -translate-y-1/2 w-36 h-auto text-gold-500/40 pointer-events-none"
         />
         <h1
-          className="text-4xl sm:text-6xl font-black tracking-tight text-black dark:text-white leading-tight text-balance"
+          className="text-4xl sm:text-6xl font-black tracking-tight text-black leading-tight text-balance"
           aria-label={HERO_HEADLINE_FULL}
         >
           <span aria-hidden="true">
             {HERO_HEADLINE_PREFIX}{" "}
-            <span className="text-gold-600 dark:text-gold-300 inline-block min-w-[1ch]">
+            <span className="text-gold-600 inline-block min-w-[1ch]">
               {rotatingWord}
-              <span className="inline-block w-[3px] sm:w-[4px] h-[0.85em] bg-gold-600 dark:bg-gold-300 align-middle ml-1 animate-pulse" />
+              <span className="inline-block w-[0.1875rem] sm:w-[0.25rem] h-[0.85em] bg-gold-600 align-middle ml-1 animate-pulse" />
             </span>
           </span>
         </h1>
-        <p className="mt-5 text-lg sm:text-xl font-semibold text-black dark:text-white leading-relaxed max-w-2xl mx-auto">
+        <p className="mt-5 text-lg sm:text-xl font-semibold text-black leading-relaxed max-w-2xl mx-auto">
           Nothing happens in your business without a clear, accountable record.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/register"
-            className="bg-brand-600 dark:bg-brand-400 text-white font-semibold px-6 py-3 rounded-xl ring-1 ring-gold-400/60 dark:ring-gold-300/90 shadow-lg shadow-brand-900/25 hover:bg-brand-500 dark:hover:bg-brand-300 hover:ring-gold-300 hover:-translate-y-0.5 transition-all"
+            className="bg-brand-600 text-white font-semibold px-6 py-3 rounded-xl ring-1 ring-gold-400/60 shadow-lg shadow-brand-900/25 hover:bg-brand-500 hover:ring-gold-300 hover:-translate-y-0.5 transition-all"
           >
             Set up your business
           </Link>
         </div>
         {/* Says who the button is for, so the people who click it are
             owners ready to set up -- staff join through an invitation. */}
-        <p className="mt-3 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <p className="mt-3 text-sm font-medium text-gray-700">
           For business owners. Team members join by invitation from their company.
         </p>
       </div>
 
-      {/* Post-login workspace desktop & mobile layout preview */}
-      <HeroProductPreview />
     </Section>
+
+    {/* Post-login workspace desktop & mobile layout preview */}
+    <HeroProductPreview />
+    </>
   );
 }

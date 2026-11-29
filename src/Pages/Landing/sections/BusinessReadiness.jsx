@@ -93,13 +93,13 @@ export default function BusinessReadiness() {
       <div className="relative max-w-3xl mb-10">
         <GoldVinePattern
           flip
-          className="hidden lg:block absolute -right-10 -top-8 w-40 h-auto text-gold-500/40 dark:text-gold-300/25 pointer-events-none"
+          className="hidden lg:block absolute -right-10 -top-8 w-40 h-auto text-gold-500/40 pointer-events-none"
         />
         <Eyebrow>Business readiness</Eyebrow>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-black dark:text-white mb-4 text-balance">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-black mb-4 text-balance">
           Know what you have, and what might need attention.
         </h2>
-        <p className="text-sm sm:text-base font-medium text-black dark:text-white/90 leading-relaxed">
+        <p className="text-sm sm:text-base font-medium text-black leading-relaxed">
           Truvara helps you organise the things a growing business is often asked about without pretending to
           replace the professionals who make the actual determinations. Select any item for a closer look.
         </p>
@@ -127,18 +127,18 @@ export default function BusinessReadiness() {
               onKeyDown={(e) => e.key === "Enter" && setActiveIndex(originalIndex)}
               className={`relative rounded-2xl p-4 sm:p-5 cursor-pointer overflow-hidden transition-all duration-300 ${
                 isActive
-                  ? "col-span-2 row-span-2 bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 text-white shadow-xl shadow-brand-700/25 border-2 border-brand-400 dark:border-gold-400/50"
+                  ? "col-span-2 row-span-3 sm:row-span-2 bg-gradient-to-br from-brand-500 via-brand-600 to-brand-700 text-white shadow-xl shadow-brand-700/25 border-2 border-brand-400"
                   : isNext
-                  ? "col-span-1 row-span-1 bg-brand-50/90 hover:bg-brand-100 border-2 border-brand-400 dark:bg-brand-900/90 dark:border-gold-400/70 shadow-md ring-2 ring-gold-400/30 group"
-                  : "col-span-1 row-span-1 bg-brand-50/70 hover:bg-brand-100/70 border-2 border-brand-200/90 dark:bg-brand-900/80 dark:border-white/15 dark:hover:bg-brand-800/80 dark:hover:border-gold-400/60 shadow-sm hover:shadow-md group"
+                  ? "col-span-1 row-span-1 bg-gradient-to-br from-brand-500 to-brand-600 text-white border-2 border-gold-400 shadow-md ring-2 ring-gold-400/30 group"
+                  : "col-span-1 row-span-1 bg-gradient-to-br from-brand-500 to-brand-600 text-white border-2 border-brand-400/60 shadow-sm hover:shadow-md hover:border-gold-400/70 group"
               }`}
             >
               {/* Progress Loader Bar shown ONLY on the upcoming next unselected card */}
               {isNext && (
-                <div className="absolute top-0 inset-x-0 h-1.5 bg-brand-200/80 dark:bg-white/15 overflow-hidden z-20">
+                <div className="absolute top-0 inset-x-0 h-1.5 bg-white/20 overflow-hidden z-20">
                   <div
                     key={activeIndex}
-                    className="h-full bg-gradient-to-r from-brand-600 via-gold-400 to-brand-500 dark:from-gold-400 dark:via-emerald-300 dark:to-white origin-left"
+                    className="h-full bg-gradient-to-r from-brand-600 via-gold-400 to-brand-500 origin-left"
                     style={{
                       animation: `card-loader-progress ${AUTO_SWITCH_INTERVAL}ms linear forwards`,
                       animationPlayState: isPaused ? "paused" : "running",
@@ -150,18 +150,18 @@ export default function BusinessReadiness() {
               {isActive ? (
                 /* EXPANDED 2x2 CARD VIEW */
                 <div className="h-full relative flex flex-col justify-between">
-                  <div className="h-full grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-center">
+                  <div className="h-full grid grid-cols-1 grid-rows-[auto_minmax(0,1fr)] sm:grid-rows-1 sm:grid-cols-12 gap-3 sm:gap-4 items-center">
                     
                     {/* Left Column: Text, Badge, and Ledger Pill */}
                     <div className="sm:col-span-7 flex flex-col justify-between h-full py-0.5">
                       <div>
                         {/* Category Badge & Live Pulse / Auto-cycle status */}
                         <div className="flex items-center justify-between mb-2">
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 border border-white/30 text-white text-[11px] font-bold uppercase tracking-wider">
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 border border-white/30 text-white text-[0.6875rem] font-bold uppercase tracking-wider">
                             <span className="w-2 h-2 rounded-full bg-gold-300 animate-pulse" />
                             {item.badge}
                           </div>
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/25 border border-white/20 text-white/90 text-[10px] font-mono tracking-wider font-semibold">
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/25 border border-white/20 text-white/90 text-[0.625rem] font-mono tracking-wider font-semibold">
                             <span className={`w-1.5 h-1.5 rounded-full ${isPaused ? "bg-amber-300" : "bg-emerald-300 animate-pulse"}`} />
                             <span>{isPaused ? "PAUSED" : `0${originalIndex + 1} / 0${READINESS_ITEMS.length}`}</span>
                           </div>
@@ -181,7 +181,7 @@ export default function BusinessReadiness() {
                       {/* Status Ledger Widget Pill */}
                       <div className="mt-2.5 bg-black/25 backdrop-blur-md rounded-xl p-2.5 sm:p-3 border border-white/25 flex items-center justify-between">
                         <div className="flex flex-col">
-                          <span className="text-[10px] text-white/90 uppercase tracking-wider font-bold">
+                          <span className="text-[0.625rem] text-white/90 uppercase tracking-wider font-bold">
                             {item.widget.label}
                           </span>
                           <span className="text-xs text-white font-semibold">
@@ -195,8 +195,10 @@ export default function BusinessReadiness() {
                     </div>
 
                     {/* Right Column: Animated character scene strictly confined to its column */}
-                    <div className="sm:col-span-5 h-full flex items-center justify-center">
-                      <div className="w-full h-full max-h-[160px] sm:max-h-[210px] flex items-center justify-center">
+                    {/* Phones: takes the rest of the card under the text and
+                        is fitted into it whole, never cropped. */}
+                    <div className="sm:col-span-5 h-full min-h-0 flex items-center justify-center">
+                      <div className="w-full h-full sm:max-h-[13.125rem] [&_svg]:w-full [&_svg]:h-full">
                         <SceneComponent className="w-full h-full" />
                       </div>
                     </div>
@@ -204,41 +206,51 @@ export default function BusinessReadiness() {
                   </div>
                 </div>
               ) : (
-                /* COMPACT 1x1 UNSELECTED CARD */
-                <div className="h-full flex flex-col justify-between">
-                  {/* Top row: Icon bubble + mini status badge */}
-                  <div className="flex items-center justify-between">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform ${
-                      isNext
-                        ? "bg-brand-600 text-white dark:bg-gold-400 dark:text-brand-950 shadow-sm"
-                        : "bg-brand-100 text-brand-800 dark:bg-white/15 dark:text-gold-300"
-                    }`}>
-                      <item.icon className="w-4 h-4" />
-                    </div>
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md border text-brand-800 bg-brand-100/90 border-brand-300 dark:text-white dark:bg-white/15 dark:border-white/20">
-                      {item.compactValue}
-                    </span>
+                /* COMPACT 1x1 UNSELECTED CARD -- the whole character scene is
+                   fitted between the top row and the title (never cropped),
+                   so the card is a picture rather than an empty panel. Text sits on top,
+                   over a fade that keeps it readable. Same green family as the
+                   expanded card, which the scenes are drawn for. */
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-2 top-8 bottom-12 [&_svg]:w-full [&_svg]:h-full transition-transform duration-500 group-hover:scale-105"
+                  >
+                    <SceneComponent className="w-full h-full" />
                   </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-700/90 via-transparent to-transparent pointer-events-none" />
 
-                  {/* Title & Status / Up Next indicator */}
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-bold text-black dark:text-white group-hover:text-gold-600 dark:group-hover:text-gold-300 transition-colors leading-snug">
-                      {item.title}
-                    </h3>
-                    {isNext ? (
-                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-gold-700 dark:text-gold-300 mt-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-gold-600 dark:bg-gold-400 animate-ping" />
-                        <span>Up Next</span>
-                        <ArrowUpRight className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <div className="relative h-full flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform ${
+                        isNext ? "bg-gold-400 text-brand-800" : "bg-white/20 text-white"
+                      }`}>
+                        <item.icon className="w-3.5 h-3.5" />
                       </div>
-                    ) : (
-                      <div className="flex items-center gap-1 text-[11px] font-bold text-brand-700 dark:text-gold-300 mt-1">
-                        <span>Select</span>
-                        <ArrowUpRight className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                      </div>
-                    )}
+                      <span className="text-[0.625rem] font-black px-2 py-0.5 rounded-md border text-white bg-black/30 border-white/25 backdrop-blur-sm">
+                        {item.compactValue}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-xs sm:text-sm font-bold text-white group-hover:text-gold-300 transition-colors leading-snug">
+                        {item.title}
+                      </h3>
+                      {isNext ? (
+                        <div className="flex items-center gap-1.5 text-[0.6875rem] font-extrabold text-gold-300 mt-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-gold-300 animate-ping" />
+                          <span>Up Next</span>
+                          <ArrowUpRight className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-1 text-[0.6875rem] font-bold text-white/80 mt-1">
+                          <span>Select</span>
+                          <ArrowUpRight className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
+                </>
               )}
             </MotionDiv>
           );

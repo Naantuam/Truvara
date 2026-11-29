@@ -10,7 +10,7 @@ import BrandMark from "../../Reusable/BrandMark";
 // page working instead of 404ing while each one is still being built out.
 export default function ComingSoon({ title, message }) {
   return (
-    <div className="w-full min-h-screen bg-white text-black flex flex-col items-center justify-center px-4 text-center" style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+    <div className="w-full min-h-svh bg-white text-black flex flex-col items-center justify-center px-4 text-center" style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
       <BrandMark variant="light" className="h-8 w-auto mb-10" />
       <div className="w-12 h-12 rounded-full bg-gold-50 flex items-center justify-center mb-5">
         <Clock className="w-6 h-6 text-gold-600" />

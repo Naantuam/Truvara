@@ -38,20 +38,20 @@ export default function FAQ() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
         <div className="lg:col-span-5 relative">
           <GoldVinePattern
-            className="hidden lg:block absolute -left-10 -top-4 w-56 h-auto text-gold-500/60 dark:text-gold-300/35 pointer-events-none"
+            className="hidden lg:block absolute -left-10 -top-4 w-56 h-auto text-gold-500/60 pointer-events-none"
           />
           <div className="relative">
             <Eyebrow>Frequently asked questions</Eyebrow>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-black dark:text-white mb-4 text-balance">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-black mb-4 text-balance">
               Good questions to ask before you start.
             </h2>
-            <p className="text-base font-semibold text-black dark:text-white/70 leading-relaxed mb-6 max-w-sm">
+            <p className="text-base font-semibold text-black leading-relaxed mb-6 max-w-sm">
               It can be hard to know what to ask before trusting a new system with your business. We're happy to
               answer anything this list doesn't cover.
             </p>
             <Link
               to="/support"
-              className="inline-flex items-center gap-2 bg-brand-600 dark:bg-brand-400 text-white font-semibold px-5 py-2.5 rounded-lg shadow-md shadow-brand-900/20 hover:bg-brand-500 dark:hover:bg-brand-300 transition-colors"
+              className="inline-flex items-center gap-2 bg-brand-600 text-white font-semibold px-5 py-2.5 rounded-lg shadow-md shadow-brand-900/20 hover:bg-brand-500 transition-colors"
             >
               Get more answers
             </Link>
@@ -59,20 +59,20 @@ export default function FAQ() {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="border-t border-gray-200 dark:border-white/10">
+          <div className="border-t border-gray-200">
             {FAQS.map((f, i) => {
               const isOpen = openIndex === i;
               return (
-                <div key={f.q} className="border-b border-gray-200 dark:border-white/10">
+                <div key={f.q} className="border-b border-gray-200">
                   <button
                     type="button"
                     onClick={() => setOpenIndex(isOpen ? null : i)}
                     aria-expanded={isOpen}
                     className="w-full flex items-center justify-between gap-4 py-5 text-left"
                   >
-                    <span className="font-bold text-black dark:text-white text-base sm:text-lg">{f.q}</span>
+                    <span className="font-bold text-black text-base sm:text-lg">{f.q}</span>
                     <ChevronDown
-                      className={`w-5 h-5 flex-shrink-0 transition-all duration-300 ${isOpen ? "rotate-180 text-gold-600 dark:text-gold-300" : "text-black dark:text-white"}`}
+                      className={`w-5 h-5 flex-shrink-0 transition-all duration-300 ${isOpen ? "rotate-180 text-gold-600" : "text-black"}`}
                     />
                   </button>
                   <div
@@ -80,7 +80,7 @@ export default function FAQ() {
                     style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
                   >
                     <div className="min-h-0">
-                      <p className="text-sm font-semibold text-black dark:text-white/70 leading-relaxed pb-5 pr-8">
+                      <p className="text-sm font-semibold text-black leading-relaxed pb-5 pr-8">
                         {f.a}
                       </p>
                     </div>

@@ -31,7 +31,7 @@ export function ApproverCharacter({ className = "w-28 h-28" }) {
         `}</style>
 
         {/* Ambient Halo */}
-        <circle cx="80" cy="80" r="72" className="fill-brand-500/10 dark:fill-brand-400/20" />
+        <circle cx="80" cy="80" r="72" className="fill-brand-500/10" />
         <circle cx="80" cy="80" r="64" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" className="text-gold-500/40" />
 
         <g className="anim-bob">
@@ -97,7 +97,7 @@ export function OperatorCharacter({ className = "w-28 h-28" }) {
         `}</style>
 
         {/* Ambient Halo */}
-        <circle cx="80" cy="80" r="72" className="fill-gold-500/10 dark:fill-gold-400/15" />
+        <circle cx="80" cy="80" r="72" className="fill-gold-500/10" />
         <circle cx="80" cy="80" r="64" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" className="text-brand-500/30" />
 
         <g className="anim-operator">
@@ -163,7 +163,7 @@ export function FinanceCharacter({ className = "w-28 h-28" }) {
         `}</style>
 
         {/* Ambient Halo */}
-        <circle cx="80" cy="80" r="72" className="fill-brand-500/10 dark:fill-brand-400/20" />
+        <circle cx="80" cy="80" r="72" className="fill-brand-500/10" />
         <circle cx="80" cy="80" r="64" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" className="text-brand-500/40" />
 
         {/* Crisp Executive Senator Attire (Dark Charcoal & Emerald Trim) */}
@@ -230,7 +230,7 @@ export function LegalAdvisorCharacter({ className = "w-28 h-28" }) {
         `}</style>
 
         {/* Ambient Halo */}
-        <circle cx="80" cy="80" r="72" className="fill-gold-500/10 dark:fill-gold-400/20" />
+        <circle cx="80" cy="80" r="72" className="fill-gold-500/10" />
         <circle cx="80" cy="80" r="64" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" className="text-gold-500/50" />
 
         {/* Formal Legal Attire (Silk Blouse + Emerald Blazer) */}
@@ -301,7 +301,7 @@ export function FounderCharacter({ className = "w-32 h-32" }) {
           .anim-rocket { animation: rocket-float 3s ease-in-out infinite; }
         `}</style>
         {/* Glow Halo */}
-        <circle cx="80" cy="80" r="74" className="fill-brand-500/20 dark:fill-brand-400/30" />
+        <circle cx="80" cy="80" r="74" className="fill-brand-500/20" />
         <circle cx="80" cy="80" r="66" stroke="#C39C55" strokeWidth="1.5" strokeDasharray="4 4" strokeOpacity="0.6" />
 
         {/* Torso: Modern Founder Smart Casual Blazer */}
@@ -356,7 +356,7 @@ export function GrowthCharacter({ className = "w-32 h-32" }) {
           .anim-trend { animation: trend-pulse 3s ease-in-out infinite; }
         `}</style>
         {/* Glow Halo */}
-        <circle cx="80" cy="80" r="74" className="fill-gold-500/20 dark:fill-gold-400/30" />
+        <circle cx="80" cy="80" r="74" className="fill-gold-500/20" />
         <circle cx="80" cy="80" r="66" stroke="#3D7856" strokeWidth="1.5" strokeDasharray="4 4" strokeOpacity="0.6" />
 
         {/* Torso: Contemporary Ochre & Gold Business Top */}
@@ -410,7 +410,7 @@ export function EnterpriseCharacter({ className = "w-32 h-32" }) {
           .anim-crest { animation: crest-bob 3.6s ease-in-out infinite; }
         `}</style>
         {/* Glow Halo */}
-        <circle cx="80" cy="80" r="74" className="fill-brand-600/20 dark:fill-brand-400/30" />
+        <circle cx="80" cy="80" r="74" className="fill-brand-600/20" />
         <circle cx="80" cy="80" r="66" stroke="#C39C55" strokeWidth="1.5" strokeDasharray="3 3" strokeOpacity="0.7" />
 
         {/* Torso: Executive Formal Suit & Gold Lapel */}
@@ -465,7 +465,7 @@ export function MultiEntityCharacter({ className = "w-32 h-32" }) {
           .anim-shield-r { animation: shield-right 3.4s ease-in-out infinite; }
         `}</style>
         {/* Glow Halo */}
-        <circle cx="80" cy="80" r="74" className="fill-gold-500/15 dark:fill-brand-400/25" />
+        <circle cx="80" cy="80" r="74" className="fill-gold-500/15" />
         <circle cx="80" cy="80" r="66" stroke="#C39C55" strokeWidth="1.5" strokeDasharray="3 3" strokeOpacity="0.7" />
 
         {/* Torso: Embroidered Senator Executive Kaftan */}

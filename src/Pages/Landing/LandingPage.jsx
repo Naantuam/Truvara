@@ -1,4 +1,4 @@
-import useTheme from "../../Reusable/useTheme";
+import { useEffect } from "react";
 import AmbientBackdrop from "./components/AmbientBackdrop";
 import Nav from "./sections/Nav";
 import Hero from "./sections/Hero";
@@ -23,10 +23,8 @@ import Footer from "./sections/Footer";
 // (components/AnimatedCharacters.jsx) stand in for actual product
 // screenshots, rather than AI-generated images.
 //
-// Visual direction (Emily, 2026-10-27): glassmorphism in both light and
-// dark -- frosted panels over a green gradient, with drifting leaves and
-// cloud shapes animating behind the glass, same theme toggle as the rest
-// of the app (useTheme/SunMoonToggle, Tailwind's class-based dark mode).
+// Visual direction (Emily, 2026-10-27): glassmorphism -- frosted panels
+// with drifting leaves and cloud shapes animating behind the glass.
 //
 // Each section lives in its own file under ./sections (Emily, 2026-10-29:
 // "break the code into sections"). Shared pieces (Section/Eyebrow/GlassCard,
@@ -34,16 +32,24 @@ import Footer from "./sections/Footer";
 // ./constants.js so every section imports from the same place instead of
 // duplicating them.
 //
-// `theme`/`toggleTheme` are read once here via useTheme (plain local state,
-// no shared context behind it) and passed down to Nav and Footer -- calling
-// useTheme() independently in each would let them drift out of sync with
-// each other.
+// Light only (Emily, 2026-11-22: "remove the darkmode from the landing
+// pages"). The app's theme is a `dark` class on <html>, so it is lifted while
+// this page is open and put back on leaving, leaving the signed-in app's
+// theme choice untouched. Sections meant to be dark (Who it serves, Built to
+// earn your trust) are styled dark directly, not through the theme.
 export default function LandingPage() {
-  const { theme, toggleTheme } = useTheme();
+  useEffect(() => {
+    const root = document.documentElement;
+    const wasDark = root.classList.contains("dark");
+    root.classList.remove("dark");
+    return () => {
+      if (wasDark) root.classList.add("dark");
+    };
+  }, []);
 
   return (
     <div
-      className="w-full min-h-screen relative bg-white dark:bg-gradient-to-b dark:from-brand-600 dark:via-brand-700 dark:to-brand-900 text-black dark:text-white transition-colors duration-300"
+      className="w-full min-h-svh relative bg-white text-black transition-colors duration-300"
       style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}
     >
       <style>{`
@@ -76,7 +82,7 @@ export default function LandingPage() {
 
       <AmbientBackdrop />
 
-      <Nav theme={theme} toggleTheme={toggleTheme} />
+      <Nav />
       <Hero />
       <WhatTruvaraDoes />
       <WhoItServes />
@@ -86,7 +92,7 @@ export default function LandingPage() {
       <TrustSecurity />
       <FAQ />
       <ClosingCTA />
-      <Footer theme={theme} />
+      <Footer />
     </div>
   );
 }

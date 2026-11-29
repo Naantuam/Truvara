@@ -53,11 +53,23 @@ async function main() {
       const exists = await roleExists(tx);
       // DDL can't take bind parameters; the password is base64url (no quotes
       // possible), and the role name is a fixed constant.
-      await tx.$executeRawUnsafe(
-        exists
-          ? `ALTER ROLE ${role} WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD '${password}'`
-          : `CREATE ROLE ${role} WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD '${password}'`
-      );
+      if (exists) {
+        // Rotation. Only the password (and LOGIN) may be changed here: on a
+        // managed Postgres such as Neon the owner is not a superuser, and
+        // Postgres refuses ANY statement that names SUPERUSER or BYPASSRLS,
+        // even to restate the current value. The safety attributes are
+        // checked instead, and setup stops if they are ever wrong.
+        const [attrs] = await tx.$queryRaw`
+          SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = ${TENANT_APP_ROLE}`;
+        if (attrs.rolsuper || attrs.rolbypassrls) {
+          throw new Error(`${TENANT_APP_ROLE} can bypass Row-Level Security; fix it as a superuser before continuing.`);
+        }
+        await tx.$executeRawUnsafe(`ALTER ROLE ${role} WITH LOGIN PASSWORD '${password}'`);
+      } else {
+        await tx.$executeRawUnsafe(
+          `CREATE ROLE ${role} WITH LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD '${password}'`
+        );
+      }
 
       await applyAccessRules(tx);
     }, { timeout: 60000 });

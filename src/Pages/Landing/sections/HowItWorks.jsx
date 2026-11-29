@@ -17,16 +17,16 @@ export default function HowItWorks() {
     <Section className="overflow-hidden">
       <div className="relative">
         <GoldVinePattern
-          className="hidden lg:block absolute -left-6 -top-10 w-36 h-auto text-gold-500/40 dark:text-gold-300/25 pointer-events-none"
+          className="hidden lg:block absolute -left-6 -top-10 w-36 h-auto text-gold-500/40 pointer-events-none"
         />
         <Eyebrow>How it works</Eyebrow>
-        <h2 className="text-2xl sm:text-4xl font-extrabold text-black dark:text-white mb-12 text-balance">
+        <h2 className="text-2xl sm:text-4xl font-extrabold text-black mb-12 text-balance">
           From sign-up to a working system, in four steps.
         </h2>
       </div>
       <div className="relative">
         <svg
-          className="hidden lg:block absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-32 text-brand-300/60 dark:text-gold-400/30"
+          className="hidden lg:block absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-32 text-brand-300/60"
           viewBox="0 0 1200 120"
           preserveAspectRatio="none"
           fill="none"
@@ -46,11 +46,11 @@ export default function HowItWorks() {
               className={`flex flex-col items-start lg:items-center text-left lg:text-center ${["lg:mt-14", "lg:mt-0", "lg:mt-14", "lg:mt-3"][i] || ""
                 }`}
             >
-              <span className="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-gold-600 dark:bg-gold-400 text-white dark:text-brand-950 text-xs font-black mb-3 shadow-md">
+              <span className="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-gold-600 text-white text-xs font-black mb-3 shadow-md">
                 Step {s.step}
               </span>
-              <h3 className="font-extrabold text-black dark:text-white mb-1.5 text-base sm:text-lg">{s.title}</h3>
-              <p className="text-sm font-semibold text-black dark:text-white leading-relaxed max-w-[16rem]">{s.desc}</p>
+              <h3 className="font-extrabold text-black mb-1.5 text-base sm:text-lg">{s.title}</h3>
+              <p className="text-sm font-semibold text-black leading-relaxed max-w-[16rem]">{s.desc}</p>
             </div>
           ))}
         </div>
