@@ -51,3 +51,13 @@ export function routeForAuthResponse(data) {
 
 export const apiErrorMessage = (err, fallback) =>
   err?.response?.data?.detail || (err?.response ? fallback : "Could not connect to the server. Check your connection and try again.");
+
+// Sign out: drop the cached data and tokens, then go to the login page. A
+// full page load (not navigate) so no in-memory state survives. Used by the
+// Topbar profile menu and the Settings page.
+export function logout() {
+  clearCache();
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("refresh_token");
+  window.location.href = "/login";
+}

@@ -7,7 +7,6 @@ import AuthLayout from "./AuthComponents/AuthLayout";
 import AuthCard from "./AuthComponents/AuthCard";
 import AuthButton from "./AuthComponents/AuthButton";
 import InputField from "./AuthComponents/InputField";
-import Logo from "./AuthComponents/Logo";
 import { Lock, KeyRound, UserCheck, ShieldCheck, LinkIcon, ArrowRight, ArrowLeft } from "lucide-react";
 import { routeForAuthResponse } from "../authSession";
 
@@ -61,7 +60,6 @@ export default function ActivateAccount() {
       <AuthLayout>
         <AuthCard>
           <div className="flex flex-col items-center justify-center mt-4 md:mt-0">
-            <Logo />
             <AuthIconTile className="mt-6 md:mt-0"><LinkIcon className="w-7 h-7" strokeWidth={2.25} /></AuthIconTile>
             <h1 className="text-gray-900 text-xl font-bold text-center mt-4 mb-2">{title}</h1>
             <p className="text-red-600 text-sm text-center mb-6">
@@ -78,7 +76,6 @@ export default function ActivateAccount() {
     <AuthLayout>
       <AuthCard>
         <div className="flex flex-col items-center justify-center mt-4 md:mt-0">
-          <Logo />
           <AuthIconTile className="mt-6 md:mt-0"><ModeIcon className="w-7 h-7" strokeWidth={2.25} /></AuthIconTile>
           <h1 className="text-gray-900 text-xl font-bold text-center mt-4 mb-2">{title}</h1>
           <p className="text-gray-500 text-sm text-center">

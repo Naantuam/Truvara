@@ -51,7 +51,7 @@ export default function ResponsibilitiesPage() {
   }, [tasks]);
 
   return (
-    <div className="w-full h-full overflow-auto bg-gray-50 dark:bg-gray-950 p-6 flex flex-col gap-6">
+    <div className="w-full h-full overflow-auto overscroll-contain bg-gray-50 dark:bg-gray-950 p-4 sm:p-6 flex flex-col gap-4 sm:gap-6">
       <div className="flex justify-end">
         <button
           onClick={() => openAssign()}
@@ -71,7 +71,7 @@ export default function ResponsibilitiesPage() {
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {people.map((p, index) => (
-              <div key={p.id} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-5 flex flex-col">
+              <div key={p.id} className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5 flex flex-col">
                 <div className="flex items-center gap-3">
                   <DepartmentAvatar name={p.name} index={index} />
                   <div className="min-w-0">
@@ -116,8 +116,8 @@ export default function ResponsibilitiesPage() {
             ))}
           </div>
 
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-5">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">Workload Summary</h2>
+          <div className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5">
+            <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100 mb-3 sm:mb-4">Workload Summary</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -136,8 +136,8 @@ export default function ResponsibilitiesPage() {
                           <span className="text-gray-900 dark:text-gray-100">{p.name}</span>
                         </div>
                       </td>
-                      <td className="py-3 pr-4 text-gray-600 dark:text-gray-400">{p.activeCount}</td>
-                      <td className="py-3 text-gray-600 dark:text-gray-400">{p.completedCount}</td>
+                      <td className="py-3 pr-4 text-gray-800 dark:text-gray-200">{p.activeCount}</td>
+                      <td className="py-3 text-gray-800 dark:text-gray-200">{p.completedCount}</td>
                     </tr>
                   ))}
                 </tbody>

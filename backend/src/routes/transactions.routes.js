@@ -42,10 +42,29 @@ const transactionUpdateSchema = z.object({
   occurredAt: z.string().datetime().transform((v) => new Date(v)).optional(),
 });
 
+// ?from=YYYY-MM-DD&to=YYYY-MM-DD (both optional, both days included) limits
+// the totals to a date range -- the Transactions page's date filter.
+const dayParam = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+  // Round-trip check: rejects impossible dates like 2026-02-31, which Date
+  // would otherwise quietly roll over into March.
+  .refine((v) => {
+    const d = new Date(`${v}T00:00:00.000Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+  }, "Not a real date")
+  .transform((v) => new Date(`${v}T00:00:00.000Z`))
+  .optional();
+const summaryQuerySchema = z
+  .object({ from: dayParam, to: dayParam })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, "from must be on or before to");
+
 // Must come before "/:id" or "summary" would be parsed as an id.
 router.get("/summary", requirePermission("finance:transaction:view"), async (req, res, next) => {
+  const parsed = summaryQuerySchema.safeParse({ from: req.query.from, to: req.query.to });
+  if (!parsed.success) return res.status(400).json({ detail: parsed.error.issues[0].message });
   try {
-    const summary = await getSummary(req.user.tenantDb, req.user.companyId);
+    const summary = await getSummary(req.user.tenantDb, req.user.companyId, parsed.data);
     res.json(summary);
   } catch (err) {
     next(err);

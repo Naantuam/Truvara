@@ -10,3 +10,7 @@
 // for compact UI use rather than the full-size hero/marketing lockup.
 export const HORIZONTAL_LOGO_LIGHT = "/assets/truvara-logo-horizontal-compact.png";
 export const HORIZONTAL_LOGO_DARK = "/assets/truvara-logo-horizontal-compact-dark.png";
+
+// The tree mark on its own, for places too narrow for the wordmark (the
+// top bar on phones).
+export const BRAND_ICON = "/assets/truvara-icon.png";

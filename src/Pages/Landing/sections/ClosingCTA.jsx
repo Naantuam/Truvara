@@ -25,7 +25,7 @@ export default function ClosingCTA() {
         </p>
         <Link
           to="/register"
-          className="relative group inline-flex items-center gap-2 mt-2 text-lg sm:text-xl font-bold text-brand-600 underline decoration-2 underline-offset-4 decoration-gold-400/80 hover:decoration-gold-400 transition-colors"
+          className="relative group inline-flex items-center gap-2 mt-2 min-h-11 py-2 text-lg sm:text-xl font-bold text-brand-600 underline decoration-2 underline-offset-4 decoration-gold-400/80 hover:decoration-gold-400 transition-colors"
         >
           Set up your business on Truvara
           <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />

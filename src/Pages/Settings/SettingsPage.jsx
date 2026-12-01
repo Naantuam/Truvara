@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useLocation } from "react-router-dom";
 import { User, Building2, Users, Loader2, LogOut } from "lucide-react";
 import api from "../../api";
 import SettingsRow from "./SettingsRow";
@@ -7,7 +7,7 @@ import MemberRow from "./MemberRow";
 import AddMemberModal from "./AddMemberModal";
 import RemoveMemberModal from "./RemoveMemberModal";
 import { CURRENCY_OPTIONS } from "../../currencyHelpers";
-import { clearCache } from "../../dataCache";
+import { logout } from "../../authSession";
 
 export default function SettingsPage() {
   const { user } = useOutletContext() || {};
@@ -100,19 +100,22 @@ export default function SettingsPage() {
     fetchMembers();
   };
 
-  const handleLogout = () => {
-    clearCache();
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    window.location.href = "/login";
-  };
+  const handleLogout = logout;
+
+  // The Topbar profile menu links to #profile, #company and #team: scroll
+  // that section into view once the page (and its sections) are rendered.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [hash, loadingMembers]);
 
   return (
-    <div className="w-full h-full overflow-auto bg-gray-50 dark:bg-gray-950 p-6 flex flex-col gap-6">
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-5">
+    <div className="w-full h-full overflow-auto overscroll-contain bg-gray-50 dark:bg-gray-950 p-4 sm:p-6 flex flex-col gap-4 sm:gap-6">
+      <div id="profile" className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5 scroll-mt-4">
         <div className="flex items-center gap-2 mb-2">
-          <User className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">Profile</h2>
+          <User className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 dark:text-gray-400" />
+          <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">Profile</h2>
         </div>
         <SettingsRow label="Full Name" value={user?.full_name} onSave={handleProfileSave} />
         <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-800">
@@ -124,10 +127,10 @@ export default function SettingsPage() {
         <SettingsRow label="Password" value="••••••••" linkTo="/security" />
       </div>
 
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-5">
+      <div id="company" className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5 scroll-mt-4">
         <div className="flex items-center gap-2 mb-2">
-          <Building2 className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">Company</h2>
+          <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 dark:text-gray-400" />
+          <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">Company</h2>
         </div>
         {canManageCompany ? (
           <>
@@ -162,11 +165,11 @@ export default function SettingsPage() {
         )}
       </div>
 
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-5">
+      <div id="team" className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5 scroll-mt-4">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">Team Members</h2>
+            <Users className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 dark:text-gray-400" />
+            <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">Team Members</h2>
           </div>
           {canManageUsers && (
             <button

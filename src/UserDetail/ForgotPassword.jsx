@@ -4,7 +4,6 @@ import AuthIconTile from "./AuthComponents/AuthIconTile";
 import AuthOutlineButton from "./AuthComponents/AuthOutlineButton";
 import AuthLayout from "./AuthComponents/AuthLayout";
 import AuthCard from "./AuthComponents/AuthCard";
-import Logo from "./AuthComponents/Logo";
 import InputField from "./AuthComponents/InputField";
 import AuthButton from "./AuthComponents/AuthButton";
 import { Mail, KeyRound, MailCheck, ArrowRight, ArrowLeft } from "lucide-react";
@@ -36,7 +35,6 @@ const ForgotPassword = () => {
       <AuthCard>
         {/* Top Section: same black tile + gold icon as the other auth pages */}
         <div className="flex flex-col items-center mt-4 md:mt-0">
-          <Logo />
           <AuthIconTile className="mt-6 md:mt-0">
             {message ? (
               <MailCheck className="w-7 h-7" strokeWidth={2.25} />

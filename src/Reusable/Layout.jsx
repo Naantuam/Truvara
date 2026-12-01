@@ -5,6 +5,7 @@ import TopBar from "./Topbar";
 import api from "../api";
 import { AUTH_DISABLED } from "../config";
 import { getPageHeader } from "../pageHeaders";
+import PageTag from "./PageTag";
 
 const TEST_USER = { username: "Test User", email: "test@example.com", is_superuser: true };
 
@@ -54,7 +55,7 @@ export default function Layout() {
     }, []);
 
     return (
-        <div className="h-screen font-sans flex flex-col relative bg-gray-50 dark:bg-gray-950">
+        <div className="h-dvh font-sans flex flex-col relative bg-gray-50 dark:bg-gray-950">
             {/* Fixed TopBar */}
             <TopBar
                 sidebarOpen={sidebarOpen}
@@ -91,24 +92,30 @@ export default function Layout() {
                 </div>
 
                 {/* Main Content
-            - Removed direct 'ml-55' on mobile.
-            - Added 'md:ml-55': This ensures the "push" only happens on Desktop.
+            - Removed direct 'ml-60' on mobile.
+            - Added 'md:ml-60 lg:ml-64' (matches the sidebar's w-60 lg:w-64): This ensures the "push" only happens on Desktop.
             - On Mobile, it stays 'ml-0' so the content remains full width behind the sidebar.
         */}
                 <main
-                    className={`flex-1 min-w-0 transition-all duration-300 ease-in-out overflow-x-auto ${sidebarOpen ? "md:ml-55" : "ml-0"
+                    className={`flex-1 min-w-0 flex flex-col overflow-hidden transition-all duration-300 ease-in-out ${sidebarOpen ? "md:ml-60 lg:ml-64" : "ml-0"
                         }`}
                 >
                     {/* Desktop shows the page title/subtitle in the Topbar instead (see
                         pageHeaders.js) -- kept here, centered, for mobile only so the
                         same information still has a place at small screen widths. */}
                     {header && (
-                        <div className="md:hidden px-6 pt-6 text-center">
-                            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{header.title}</h1>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">{header.subtitle}</p>
+                        <div className="md:hidden flex-shrink-0 px-4 pt-4">
+                            <PageTag title={header.title} />
                         </div>
                     )}
-                    <Outlet context={{ user, loadingAuth }} />
+                    {/* Pages are their own scroll area (h-full + overflow-auto).
+                        This wrapper gives them exactly the height left under the
+                        mobile title, so there is one scroll area per page -- before,
+                        the title pushed each page past the screen and the page
+                        scrolled inside a second scrolling area. */}
+                    <div className="flex-1 min-h-0">
+                        <Outlet context={{ user, loadingAuth }} />
+                    </div>
                 </main>
             </div>
         </div>

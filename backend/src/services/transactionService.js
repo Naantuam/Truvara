@@ -285,7 +285,19 @@ export function computeSummary(transactions) {
   };
 }
 
-export async function getSummary(db, companyId) {
-  const transactions = await db.transaction.findMany({ where: { companyId, status: "APPROVED", isVoided: false } });
+// Optional date range: `from`/`to` are UTC-midnight Dates, both days
+// included (the Transactions page's date filter). Omit both for all time.
+export function summaryDateWhere({ from, to } = {}) {
+  if (!from && !to) return {};
+  const occurredAt = {};
+  if (from) occurredAt.gte = from;
+  if (to) occurredAt.lt = new Date(to.getTime() + 86400000);
+  return { occurredAt };
+}
+
+export async function getSummary(db, companyId, range = {}) {
+  const transactions = await db.transaction.findMany({
+    where: { companyId, status: "APPROVED", isVoided: false, ...summaryDateWhere(range) },
+  });
   return computeSummary(transactions);
 }

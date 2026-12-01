@@ -5,7 +5,6 @@ import AuthLayout from "./AuthComponents/AuthLayout";
 import AuthCard from "./AuthComponents/AuthCard";
 import AuthLink from "./AuthComponents/AuthLink";
 import AuthButton from "./AuthComponents/AuthButton";
-import Logo from "./AuthComponents/Logo";
 import InputField from "./AuthComponents/InputField";
 import { Mail, Lock, ArrowRight, Building2, MailWarning } from "lucide-react";
 import api from "../api";
@@ -92,17 +91,16 @@ const Login = () => {
       <AuthCard>
 
         {/* Top Section: Logo & Title */}
-        <div className="flex flex-col items-center justify-center mt-4 md:mt-0">
-          <Logo />
+        <div className="flex flex-col items-center justify-center mt-2 md:mt-0">
           {/* Mobile-only heading */}
-          <h1 className="md:hidden text-gray-900 text-xl font-bold text-center mt-6">
+          <h1 className="md:hidden text-gray-900 text-xl font-bold text-center mt-3">
             Sign in to Truvara
           </h1>
         </div>
 
         {/* Middle Section: Form (Grows to fill space) */}
-        <div className="flex-grow flex flex-col justify-center py-6">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <div className="flex-grow flex flex-col justify-center py-4 sm:py-6">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-6">
             <InputField
               id="email"
               label="Email"
@@ -123,7 +121,7 @@ const Login = () => {
               Icon={Lock}
             />
 
-            <div className="flex justify-start -mt-3">
+            <div className="flex justify-start -mt-2 sm:-mt-3">
               <AuthLink to="/forgot-password">Forgot Password?</AuthLink>
             </div>
 
@@ -146,7 +144,7 @@ const Login = () => {
         </div>
 
         {/* Second call to action: businesses not on Truvara yet */}
-        <div className="flex flex-col gap-4 pb-4 md:pb-0">
+        <div className="flex flex-col gap-3 sm:gap-4 pb-2 md:pb-0">
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-black/20" />
             <span className="text-sm text-gray-600">Own a business?</span>

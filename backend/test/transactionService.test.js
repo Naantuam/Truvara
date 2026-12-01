@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeSummary } from "../src/services/transactionService.js";
+import { computeSummary, summaryDateWhere } from "../src/services/transactionService.js";
 
 describe("computeSummary", () => {
   it("totals income and expenses separately and computes net", () => {
@@ -32,5 +32,17 @@ describe("computeSummary", () => {
     expect(summary.totalExpense).toBe(0);
     expect(summary.net).toBe(0);
     expect(summary.count).toBe(0);
+  });
+});
+
+describe("summaryDateWhere", () => {
+  it("adds no date condition for all time", () => {
+    expect(summaryDateWhere()).toEqual({});
+  });
+
+  it("includes the whole of the end day", () => {
+    const where = summaryDateWhere({ from: new Date("2026-11-01T00:00:00Z"), to: new Date("2026-11-30T00:00:00Z") });
+    expect(where.occurredAt.gte.toISOString()).toBe("2026-11-01T00:00:00.000Z");
+    expect(where.occurredAt.lt.toISOString()).toBe("2026-12-01T00:00:00.000Z");
   });
 });

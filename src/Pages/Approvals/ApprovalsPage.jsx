@@ -8,6 +8,8 @@ import RejectReasonModal from "./RejectReasonModal";
 import { decisionStatusLabel, DECISIONS_CACHE_KEY, fetchDecisions } from "../../decisionHelpers";
 import useCachedResource from "../../useCachedResource";
 import { formatMoney, getCurrencyIcon } from "../../currencyHelpers";
+import PersonInitials from "../../Reusable/PersonInitials";
+import { groupByWhen } from "../../dateGroups";
 
 export default function ApprovalsPage() {
   const { user } = useOutletContext() || {};
@@ -47,7 +49,7 @@ export default function ApprovalsPage() {
   };
 
   return (
-    <div className="w-full h-full overflow-auto bg-gray-50 dark:bg-gray-950 p-6 flex flex-col gap-6">
+    <div className="w-full h-full overflow-auto overscroll-contain bg-gray-50 dark:bg-gray-950 p-4 sm:p-6 flex flex-col gap-4 sm:gap-6">
       {actionError && (
         <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950 border border-red-100 dark:border-red-900 rounded-lg px-3 py-2">
           {actionError}
@@ -55,7 +57,7 @@ export default function ApprovalsPage() {
       )}
 
       <div className="flex items-center gap-2">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">Pending Review</h2>
+        <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">Pending Review</h2>
         {!loading && (
           <span className="bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-400 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
             {pending.length}
@@ -79,12 +81,12 @@ export default function ApprovalsPage() {
                   Pending
                 </span>
               </div>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{item.description}</p>
+              <p className="text-sm text-gray-700 dark:text-gray-300 mt-2">{item.description}</p>
 
-              <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mt-3">
+              <div className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 mt-3">
                 <User className="w-4 h-4 text-gray-400 dark:text-gray-500" /> By {item.creator?.fullName || "Unknown"}
               </div>
-              <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mt-1">
+              <div className="flex items-center gap-2 text-sm text-gray-800 dark:text-gray-200 mt-1">
                 <CurrencyIcon className="w-4 h-4 text-gray-400 dark:text-gray-500" /> Est. <span className="font-semibold text-gray-900 dark:text-gray-100">{formatMoney(item.expectedAmount, currency)}</span>
               </div>
 
@@ -128,8 +130,8 @@ export default function ApprovalsPage() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-5">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-4">Decision History</h2>
+      <div className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5">
+        <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100 mb-3 sm:mb-4">Decision History</h2>
 
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-6 text-gray-400 dark:text-gray-500">
@@ -138,7 +140,48 @@ export default function ApprovalsPage() {
         ) : history.length === 0 ? (
           <p className="text-sm text-gray-400 dark:text-gray-500 py-6 text-center">No resolved decisions yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Phones: one stacked row per decision (tap to open). */}
+          {/* Phones: grouped under "Today", "Last week"... headings instead of a
+              date on every row; the exact date is in the details. */}
+          <div className="sm:hidden flex flex-col">
+            {groupByWhen(history, (decision) => decision.createdAt).map((group) => (
+              <section key={group.label}>
+                <h3 className="text-[0.6875rem] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-400 pt-3 pb-1">{group.label}</h3>
+                <ul className="flex flex-col divide-y divide-gray-100 dark:divide-gray-800">
+                {group.items.map((decision) => (
+                  <li key={decision.id}>
+                    <button
+                      type="button"
+                      onClick={() => setDetailsFor(decision)}
+                      className="w-full text-left py-3 flex items-start justify-between gap-3"
+                    >
+                      <div className="min-w-0 flex items-start gap-2.5">
+                        <PersonInitials name={decision.creator?.fullName} className="mt-0.5" />
+                        <div className="min-w-0">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100 break-words">{decision.title}</p>
+                        <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                          {formatMoney(decision.expectedAmount, currency)}
+                        </p>
+                        {decision.status === "APPROVED" && decision.approver && (
+                          <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">Approved by {decision.approver.fullName}</p>
+                        )}
+                        {decision.status === "REJECTED" && decision.rejectionReason && (
+                          <p className="text-xs text-red-600 dark:text-red-400 mt-0.5 break-words">Reason: {decision.rejectionReason}</p>
+                        )}
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0 flex flex-col items-end gap-1">
+                        <StatusBadge status={decisionStatusLabel(decision.status)} />
+                      </div>
+                    </button>
+                  </li>
+                ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs font-medium text-gray-400 dark:text-gray-500 uppercase border-b border-gray-100 dark:border-gray-800">
@@ -167,9 +210,9 @@ export default function ApprovalsPage() {
                         </p>
                       )}
                     </td>
-                    <td className="py-3 pr-4 text-gray-600 dark:text-gray-400">{decision.creator?.fullName || "—"}</td>
-                    <td className="py-3 pr-4 text-gray-600 dark:text-gray-400">{formatMoney(decision.expectedAmount, currency)}</td>
-                    <td className="py-3 pr-4 text-gray-600 dark:text-gray-400">{new Date(decision.createdAt).toLocaleDateString()}</td>
+                    <td className="py-3 pr-4 text-gray-800 dark:text-gray-200">{decision.creator?.fullName || "—"}</td>
+                    <td className="py-3 pr-4 text-gray-800 dark:text-gray-200">{formatMoney(decision.expectedAmount, currency)}</td>
+                    <td className="py-3 pr-4 text-gray-800 dark:text-gray-200">{new Date(decision.createdAt).toLocaleDateString()}</td>
                     <td className="py-3">
                       <StatusBadge status={decisionStatusLabel(decision.status)} />
                     </td>
@@ -178,6 +221,7 @@ export default function ApprovalsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

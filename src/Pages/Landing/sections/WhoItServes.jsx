@@ -197,7 +197,7 @@ export default function WhoItServes() {
                 onClick={() => go(i)}
                 aria-label={`Show ${slide.label}`}
                 aria-current={i === index}
-                className="group text-left py-2"
+                className="group text-left min-h-11 flex flex-col justify-center py-2"
               >
                 <span className="block h-1 rounded-full bg-white/25 overflow-hidden">
                   <span

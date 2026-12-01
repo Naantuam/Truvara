@@ -7,7 +7,6 @@ import AuthLayout from "./AuthComponents/AuthLayout";
 import AuthCard from "./AuthComponents/AuthCard";
 import AuthButton from "./AuthComponents/AuthButton";
 import InputField from "./AuthComponents/InputField";
-import Logo from "./AuthComponents/Logo";
 import api from "../api";
 import { apiErrorMessage } from "../authSession";
 
@@ -73,10 +72,6 @@ export default function Signup() {
   return (
     <AuthLayout brandMessage={BRAND_MESSAGE}>
       <AuthCard>
-        <div className="flex flex-col items-center justify-center mt-4 md:mt-0">
-          <Logo />
-        </div>
-
         {status === "checking" && <div className="py-16" />}
 
         {status === "closed" && (

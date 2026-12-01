@@ -7,6 +7,10 @@ export const fetchTransactions = () =>
 
 export const TRANSACTIONS_SUMMARY_CACHE_KEY = "transactions-summary";
 export const fetchTransactionsSummary = () => api.get("/transactions/summary/").then((res) => res.data);
+// Totals for a date range (both days included) -- the date filter on the
+// Transactions page. from/to are "YYYY-MM-DD".
+export const fetchTransactionsSummaryForRange = (from, to) =>
+  api.get("/transactions/summary/", { params: { from, to } }).then((res) => res.data);
 
 // Tab-separated so a copied row pastes straight into real spreadsheet cells
 // (the same format Excel/Sheets use internally for copy/paste) instead of

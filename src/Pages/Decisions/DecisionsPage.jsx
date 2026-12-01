@@ -8,6 +8,8 @@ import AddDecisionModal from "./AddDecisionModal";
 import { decisionStatusLabel, canSubmitDecision, DECISIONS_CACHE_KEY, fetchDecisions } from "../../decisionHelpers";
 import useCachedResource from "../../useCachedResource";
 import { formatMoney } from "../../currencyHelpers";
+import PersonInitials from "../../Reusable/PersonInitials";
+import { groupByWhen } from "../../dateGroups";
 
 export default function DecisionsPage() {
   const { user } = useOutletContext() || {};
@@ -61,7 +63,7 @@ export default function DecisionsPage() {
   };
 
   return (
-    <div className="w-full h-full overflow-auto bg-gray-50 dark:bg-gray-950 p-6 flex flex-col gap-6">
+    <div className="w-full h-full overflow-auto overscroll-contain bg-gray-50 dark:bg-gray-950 p-4 sm:p-6 flex flex-col gap-4 sm:gap-6">
       <div className="flex justify-end">
         <button
           onClick={() => setModalOpen(true)}
@@ -82,7 +84,7 @@ export default function DecisionsPage() {
         />
       </div>
 
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-5">
+      <div className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5">
         {loading ? (
           <div className="flex items-center justify-center gap-2 py-6 text-gray-400 dark:text-gray-500">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading decisions...
@@ -90,7 +92,61 @@ export default function DecisionsPage() {
         ) : filtered.length === 0 ? (
           <p className="text-sm text-gray-400 dark:text-gray-500 py-6 text-center">No decisions found.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Phones: one stacked row per decision (tap to open). The six
+              table columns below don't fit a phone's width. */}
+          {/* Phones: grouped under "Today", "Last week"... headings instead of a
+              date on every row; the exact date is in the details. */}
+          <div className="sm:hidden flex flex-col">
+            {groupByWhen(filtered, (decision) => decision.createdAt).map((group) => (
+              <section key={group.label}>
+                <h3 className="text-[0.6875rem] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-400 pt-3 pb-1">{group.label}</h3>
+                <ul className="flex flex-col divide-y divide-gray-100 dark:divide-gray-800">
+                {group.items.map((decision) => (
+                  <li key={decision.id} className="py-3">
+                    <button
+                      type="button"
+                      onClick={() => setDetailsFor(decision)}
+                      className="w-full text-left flex items-start justify-between gap-3"
+                    >
+                      <div className="min-w-0 flex items-start gap-2.5">
+                        <PersonInitials name={decision.creator?.fullName} className="mt-0.5" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-gray-900 dark:text-gray-100 break-words">{decision.title}</p>
+                          <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                            {formatMoney(decision.expectedAmount, currency)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0 flex flex-col items-end gap-1">
+                        <StatusBadge status={decisionStatusLabel(decision.status)} />
+                      </div>
+                    </button>
+                    {canSubmitDecision(decision, user) && (
+                      <button
+                        type="button"
+                        onClick={() => handleSubmit(decision.id)}
+                        disabled={submittingId === decision.id}
+                        className="mt-2 inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg border border-brand-200 dark:border-gray-700 text-sm font-medium text-brand-600 dark:text-gold-400 disabled:opacity-50"
+                      >
+                        {submittingId === decision.id ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" /> Submitting...
+                          </>
+                        ) : (
+                          <>
+                            <Send className="w-4 h-4" /> Submit for approval
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </li>
+                ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs font-medium text-gray-400 dark:text-gray-500 uppercase border-b border-gray-100 dark:border-gray-800">
@@ -110,11 +166,11 @@ export default function DecisionsPage() {
                   >
                     <td className="py-3 pr-4 cursor-pointer" onClick={() => setDetailsFor(decision)}>
                       <p className="text-gray-900 dark:text-gray-100">{decision.title}</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 truncate max-w-[280px]">{decision.description}</p>
+                      <p className="text-xs text-gray-700 dark:text-gray-300 truncate max-w-[17.5rem]">{decision.description}</p>
                     </td>
-                    <td className="py-3 pr-4 text-gray-600 dark:text-gray-400">{decision.creator?.fullName || "—"}</td>
-                    <td className="py-3 pr-4 text-gray-600 dark:text-gray-400">{formatMoney(decision.expectedAmount, currency)}</td>
-                    <td className="py-3 pr-4 text-gray-600 dark:text-gray-400">{new Date(decision.createdAt).toLocaleDateString()}</td>
+                    <td className="py-3 pr-4 text-gray-800 dark:text-gray-200">{decision.creator?.fullName || "—"}</td>
+                    <td className="py-3 pr-4 text-gray-800 dark:text-gray-200">{formatMoney(decision.expectedAmount, currency)}</td>
+                    <td className="py-3 pr-4 text-gray-800 dark:text-gray-200">{new Date(decision.createdAt).toLocaleDateString()}</td>
                     <td className="py-3">
                       <StatusBadge status={decisionStatusLabel(decision.status)} />
                     </td>
@@ -149,6 +205,7 @@ export default function DecisionsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

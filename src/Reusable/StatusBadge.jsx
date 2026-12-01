@@ -19,7 +19,7 @@ const STATUS_STYLES = {
 
 export default function StatusBadge({ status }) {
   return (
-    <span className={`text-xs font-medium px-2 py-1 rounded-full ${STATUS_STYLES[status] || "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"}`}>
+    <span className={`inline-block whitespace-nowrap leading-none text-[0.625rem] sm:text-xs font-semibold px-1.5 sm:px-2 py-1 rounded-full ${STATUS_STYLES[status] || "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"}`}>
       {status}
     </span>
   );

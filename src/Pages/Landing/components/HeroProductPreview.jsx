@@ -92,13 +92,13 @@ export default function HeroProductPreview() {
         />
       ))}
 
-      <div className="relative z-10 flex justify-center px-4 pt-16 pb-1 flex-shrink-0">
+      <div className="relative z-10 flex justify-center px-4 pt-24 sm:pt-20 pb-1 flex-shrink-0">
         <div className="flex w-full sm:w-auto sm:inline-flex items-center p-1 rounded-xl bg-black/30 backdrop-blur-md border border-white/20 shadow-lg text-xs font-medium">
           <button
             type="button"
             onClick={() => setViewMode("both")}
             aria-pressed={viewMode === "both"}
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg whitespace-nowrap transition-all ${
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 min-h-11 sm:min-h-0 text-sm sm:text-xs px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg whitespace-nowrap transition-all ${
               viewMode === "both"
                 ? "bg-gold-400 text-brand-800 shadow-sm font-semibold"
                 : "text-white/80 hover:text-white"
@@ -110,7 +110,7 @@ export default function HeroProductPreview() {
             type="button"
             onClick={() => setViewMode("desktop")}
             aria-pressed={viewMode === "desktop"}
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg whitespace-nowrap transition-all ${
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 min-h-11 sm:min-h-0 text-sm sm:text-xs px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg whitespace-nowrap transition-all ${
               viewMode === "desktop"
                 ? "bg-gold-400 text-brand-800 shadow-sm font-semibold"
                 : "text-white/80 hover:text-white"
@@ -122,7 +122,7 @@ export default function HeroProductPreview() {
             type="button"
             onClick={() => setViewMode("mobile")}
             aria-pressed={viewMode === "mobile"}
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg whitespace-nowrap transition-all ${
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 min-h-11 sm:min-h-0 text-sm sm:text-xs px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg whitespace-nowrap transition-all ${
               viewMode === "mobile"
                 ? "bg-gold-400 text-brand-800 shadow-sm font-semibold"
                 : "text-white/80 hover:text-white"

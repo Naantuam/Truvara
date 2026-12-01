@@ -8,6 +8,8 @@ import { DASHBOARD_ACTIVITY_CACHE_KEY, fetchRecentActivity, getRelativeTime } fr
 import { getPageHeader } from "../pageHeaders";
 import NotificationDetailsModal from "./NotificationDetailsModal";
 import FeedbackWidget from "./FeedbackWidget";
+import PageTag from "./PageTag";
+import ProfileMenu from "./ProfileMenu";
 
 export default function TopBar({ sidebarOpen = true, setSidebarOpen = () => { }, user = null, loadingAuth = true }) {
   const location = useLocation();
@@ -48,10 +50,9 @@ export default function TopBar({ sidebarOpen = true, setSidebarOpen = () => { },
     }
   };
 
-  const roleLabel = user?.role || "Unknown Role";
 
   return (
-    <header className="relative w-full bg-white dark:bg-gray-900 shadow-sm border-b border-gray-100 dark:border-gray-800 px-6 py-3 flex items-center justify-between sticky top-0 z-40 gap-4">
+    <header className="relative w-full bg-white dark:bg-gray-900 shadow-sm border-b border-gray-100 dark:border-gray-800 px-4 sm:px-6 py-2 sm:py-3 flex items-center justify-between sticky top-0 z-40 gap-3 sm:gap-4">
       {/* Left section: just the sidebar toggle. The title is centered on the
           full header width below, not placed here -- the sidebar is `fixed`
           with a higher z-index than this header, so it visually covers
@@ -60,9 +61,10 @@ export default function TopBar({ sidebarOpen = true, setSidebarOpen = () => { },
         {!sidebarOpen && (
           <button
             onClick={() => setSidebarOpen(true)}
-            className="rounded-md bg-transparent text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors"
+            aria-label="Open menu"
+            className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gold-300 dark:border-gold-500/40 bg-gold-50 dark:bg-gold-500/10 text-black dark:text-gold-200 shadow-sm hover:bg-brand-500 hover:border-brand-500 hover:text-gold-300 dark:hover:bg-brand-500 dark:hover:text-gold-300 active:scale-95 transition"
           >
-            <Bars3Icon className="h-6 w-6" />
+            <Bars3Icon className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
         )}
       </div>
@@ -72,21 +74,21 @@ export default function TopBar({ sidebarOpen = true, setSidebarOpen = () => { },
           the header, not just "between the two side sections", so the fixed
           sidebar never overlaps it. */}
       {header && (
-        <div className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-xs text-center px-4 pointer-events-none">
-          <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100 leading-tight truncate">{header.title}</h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{header.subtitle}</p>
+        <div className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+          <PageTag title={header.title} />
         </div>
       )}
 
       {/* Right section (Notifications & User Info) */}
-      <div className="flex items-center space-x-4 flex-shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 min-w-0">
         <div className="relative" ref={dropdownRef}>
           <button
             onClick={handleOpenNotifications}
-            className="relative text-gray-500 hover:text-brand-600 dark:text-gray-400 dark:hover:text-gold-400 transition-colors p-1.5 rounded-full hover:bg-gray-50 dark:hover:bg-gray-800"
+            aria-label="Notifications"
+            className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gold-300 dark:border-gold-500/40 bg-gold-50 dark:bg-gold-500/10 text-black dark:text-gold-200 shadow-sm hover:bg-brand-500 hover:border-brand-500 hover:text-gold-300 dark:hover:bg-brand-500 dark:hover:text-gold-300 active:scale-95 transition"
             title="Notifications"
           >
-            <Bell className="h-6 w-6" />
+            <Bell className="h-4 w-4 sm:h-[1.125rem] sm:w-[1.125rem]" />
             {hasUnread && (
               <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900" />
             )}
@@ -132,22 +134,9 @@ export default function TopBar({ sidebarOpen = true, setSidebarOpen = () => { },
 
         <FeedbackWidget />
 
-        {/* Account summary -- profile editing and logout both live in
-            Settings now, no separate user-icon affordance needed here. */}
-        <div className="flex flex-col items-end pl-4 border-l border-gray-100 dark:border-gray-700">
-          {loadingAuth ? (
-            <div className="h-4 w-24 bg-gray-100 dark:bg-gray-700 rounded animate-pulse mb-1"></div>
-          ) : (
-            <span className="text-sm font-bold text-gray-800 dark:text-gray-100 leading-none">{user?.full_name || user?.email || "User"}</span>
-          )}
-          {loadingAuth ? (
-            <div className="h-3 w-16 bg-gray-100 dark:bg-gray-700 rounded animate-pulse mt-1"></div>
-          ) : (
-            <span className="text-[10px] uppercase tracking-wider font-bold text-gold-600 dark:text-gold-400 bg-gold-50 dark:bg-gold-950 px-2 py-0.5 rounded-full mt-1">
-              {roleLabel}
-            </span>
-          )}
-        </div>
+        {/* Account: avatar with initials, opening a menu with who is
+            signed in, Settings shortcuts and Log out. */}
+        <ProfileMenu user={user} loadingAuth={loadingAuth} />
       </div>
 
       <NotificationDetailsModal notification={selectedNotification} onClose={() => setSelectedNotification(null)} />

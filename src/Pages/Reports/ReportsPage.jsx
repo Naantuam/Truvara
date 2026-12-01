@@ -36,9 +36,9 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="w-full h-full overflow-auto bg-gray-50 dark:bg-gray-950 p-6 flex flex-col gap-6">
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm p-6 max-w-xl">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">Export Report</h2>
+    <div className="w-full h-full overflow-auto overscroll-contain bg-gray-50 dark:bg-gray-950 p-4 sm:p-6 flex flex-col gap-4 sm:gap-6">
+      <div className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-6 max-w-xl">
+        <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">Export Report</h2>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">
           Includes company info, Governance, Operations, Finance, and recent activity. Leave dates blank to include all-time data.
         </p>

@@ -6,7 +6,6 @@ import AuthLayout from "./AuthComponents/AuthLayout";
 import AuthCard from "./AuthComponents/AuthCard";
 import AuthButton from "./AuthComponents/AuthButton";
 import InputField from "./AuthComponents/InputField";
-import Logo from "./AuthComponents/Logo";
 import AuthIconTile from "./AuthComponents/AuthIconTile";
 import AuthOutlineButton from "./AuthComponents/AuthOutlineButton";
 import { routeForAuthResponse, apiErrorMessage } from "../authSession";
@@ -85,10 +84,6 @@ export default function AcceptInvitation() {
   return (
     <AuthLayout>
       <AuthCard>
-        <div className="flex flex-col items-center justify-center mt-4 md:mt-0">
-          <Logo />
-        </div>
-
         {status === "loading" && <div className="py-16" />}
 
         {status === "invalid" && (

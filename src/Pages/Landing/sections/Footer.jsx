@@ -24,26 +24,26 @@ export default function Footer() {
             <div>
               <h4 className="font-bold text-black mb-3 text-sm">Company</h4>
               <nav className="flex flex-col gap-2 text-sm font-semibold text-black">
-                <Link to="/about" className="hover:text-gold-600 transition-colors">About Us</Link>
+                <Link to="/about" className="inline-flex items-center min-h-11 sm:min-h-0 hover:text-gold-600 transition-colors">About Us</Link>
               </nav>
             </div>
             <div>
               <h4 className="font-bold text-black mb-3 text-sm">Legal</h4>
               <nav className="flex flex-col gap-2 text-sm font-semibold text-black">
-                <Link to="/privacy" className="hover:text-gold-600 transition-colors">Privacy Notice</Link>
-                <Link to="/terms" className="hover:text-gold-600 transition-colors">Terms of Use</Link>
+                <Link to="/privacy" className="inline-flex items-center min-h-11 sm:min-h-0 hover:text-gold-600 transition-colors">Privacy Notice</Link>
+                <Link to="/terms" className="inline-flex items-center min-h-11 sm:min-h-0 hover:text-gold-600 transition-colors">Terms of Use</Link>
               </nav>
             </div>
             <div>
               <h4 className="font-bold text-black mb-3 text-sm">Support</h4>
               <nav className="flex flex-col gap-2 text-sm font-semibold text-black">
-                <Link to="/support" className="hover:text-gold-600 transition-colors">Support / Contact</Link>
+                <Link to="/support" className="inline-flex items-center min-h-11 sm:min-h-0 hover:text-gold-600 transition-colors">Support / Contact</Link>
               </nav>
             </div>
             <div>
               <h4 className="font-bold text-black mb-3 text-sm">Resources</h4>
               <nav className="flex flex-col gap-2 text-sm font-semibold text-black">
-                <a href="#faq" className="hover:text-gold-600 transition-colors">FAQ</a>
+                <a href="#faq" className="inline-flex items-center min-h-11 sm:min-h-0 hover:text-gold-600 transition-colors">FAQ</a>
               </nav>
             </div>
           </div>
@@ -59,13 +59,13 @@ export default function Footer() {
           {/* Not yet connected to live accounts -- placeholders until the
               business is ready to deploy (Emily's call, 2026-10-28). */}
           <div className="flex items-center gap-4 flex-shrink-0">
-            <a href="#" aria-label="Truvara on Instagram" className="text-black hover:text-gold-600 transition-colors">
+            <a href="#" aria-label="Truvara on Instagram" className="inline-flex items-center justify-center w-11 h-11 sm:w-auto sm:h-auto text-black hover:text-gold-600 transition-colors">
               <Instagram className="w-5 h-5" />
             </a>
-            <a href="#" aria-label="Truvara on LinkedIn" className="text-black hover:text-gold-600 transition-colors">
+            <a href="#" aria-label="Truvara on LinkedIn" className="inline-flex items-center justify-center w-11 h-11 sm:w-auto sm:h-auto text-black hover:text-gold-600 transition-colors">
               <Linkedin className="w-5 h-5" />
             </a>
-            <a href="#" aria-label="Truvara on X" className="text-black hover:text-gold-600 transition-colors">
+            <a href="#" aria-label="Truvara on X" className="inline-flex items-center justify-center w-11 h-11 sm:w-auto sm:h-auto text-black hover:text-gold-600 transition-colors">
               <XIcon className="w-5 h-5" />
             </a>
           </div>

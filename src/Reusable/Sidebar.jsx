@@ -82,31 +82,38 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, user }) {
         .filter(group => group.items.length > 0);
 
     return (
-        <div className="flex relative font-sans h-screen">
+        <div className="flex relative font-sans">
             <div
-                className={`fixed top-0 left-0 h-screen w-55 bg-white dark:bg-gray-900 transform transition-transform duration-300 ease-in-out shadow-md z-50 flex flex-col ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+                className={`fixed top-0 left-0 h-dvh w-60 lg:w-64 bg-white dark:bg-gray-900 transform transition-transform duration-300 ease-in-out shadow-md z-50 flex flex-col ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
                     }`}
             >
                 {/* Container for content with internal padding */}
-                <div className="px-3 pt-2 pb-6 h-full overflow-y-auto relative">
+                {/* The links spread out to fill the sidebar's height (the nav
+                    below is flex-1 with evenly shared gaps), so a tall screen
+                    gets roomier spacing instead of a block of links with empty
+                    white space under it. On a short screen the gaps shrink to a
+                    minimum first; scrolling only kicks in as a last resort. */}
+                <div className="px-4 pt-4 sm:pt-6 pb-4 sm:pb-6 h-full overflow-y-auto overscroll-contain relative flex flex-col">
 
                     {/* Close button - Visible on Mobile AND Desktop now */}
+                    {/* Same round, black button as the Topbar's icons. */}
                     <button
                         onClick={() => setSidebarOpen(false)}
-                        className="absolute top-2 right-2 p-1 text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-100 transition-colors z-50"
+                        className="absolute top-2 right-2 z-50 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gold-300 dark:border-gold-500/40 bg-gold-50 dark:bg-gold-500/10 text-black dark:text-gold-200 shadow-sm hover:bg-brand-500 hover:border-brand-500 hover:text-gold-300 dark:hover:bg-brand-500 dark:hover:text-gold-300 active:scale-95 transition"
                         title="Close Sidebar"
+                        aria-label="Close menu"
                     >
-                        <XMarkIcon className="h-6 w-6" />
+                        <XMarkIcon className="h-4 w-4" />
                     </button>
 
                     {/* Header with brand mark */}
-                    <div className="flex flex-col items-center gap-2 pt-1 pb-3">
+                    <div className="flex flex-col items-center gap-2 pt-1 pb-4 sm:pb-6 flex-shrink-0">
                         <SunMoonToggle theme={theme} onToggle={toggleTheme} />
-                        <BrandMark variant={theme} className="w-32 h-auto" />
+                        <BrandMark variant={theme} className="w-24 sm:w-32 h-auto" />
                     </div>
 
                     {/* Navigation links */}
-                    <nav className="space-y-4">
+                    <nav className="flex-1 flex flex-col justify-evenly gap-3 min-h-fit">
                         {allowedGroups.map((group, index) => (
                             <div key={group.section || `root-${index}`} className="space-y-1">
                                 {group.section && (
@@ -126,13 +133,14 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, user }) {
                                                 isActive
                                                     ? "bg-brand-600 text-white shadow-sm"
                                                     : "text-gray-600 hover:bg-brand-50 hover:text-brand-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gold-400",
-                                                "group flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200"
+                                                "group flex items-center gap-2.5 sm:gap-3 px-3 py-2.5 sm:py-3 text-[0.8125rem] sm:text-sm font-medium rounded-lg transition-all duration-200"
                                             )}
                                         >
                                             <Icon
                                                 className={classNames(
-                                                    isActive ? "text-white" : "text-gray-400 group-hover:text-brand-700 dark:text-gray-500 dark:group-hover:text-gold-400",
-                                                    "h-5 w-5 flex-shrink-0"
+                                                    // Phones: black icons, like the Topbar; wider screens keep the softer grey.
+                                                    isActive ? "text-white" : "text-black sm:text-gray-400 group-hover:text-brand-700 dark:text-gray-200 sm:dark:text-gray-500 dark:group-hover:text-gold-400",
+                                                    "h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0"
                                                 )}
                                             />
                                             <span className="flex-1">{item.name}</span>

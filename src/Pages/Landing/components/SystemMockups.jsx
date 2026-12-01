@@ -434,7 +434,7 @@ export function ProfessionalSupportWidget() {
 
               <button
                 type="button"
-                className="self-start sm:self-center text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors shadow-sm flex items-center gap-1 flex-shrink-0"
+                className="self-start sm:self-center min-h-11 sm:min-h-0 text-sm sm:text-xs font-semibold px-4 sm:px-3 py-2 sm:py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition-colors shadow-sm flex items-center gap-1 flex-shrink-0"
               >
                 Request Intro <ArrowRight className="w-3 h-3" />
               </button>

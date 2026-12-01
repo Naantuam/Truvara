@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
 import { TrendingUp, TrendingDown, Scale, Upload, Plus, ClipboardPaste, Loader2 } from "lucide-react";
 import api from "../../api";
@@ -9,10 +9,14 @@ import {
   fetchTransactions,
   TRANSACTIONS_SUMMARY_CACHE_KEY,
   fetchTransactionsSummary,
+  fetchTransactionsSummaryForRange,
   parseClipboardTransactionText,
 } from "../../transactionHelpers";
 import useCachedResource from "../../useCachedResource";
 import { formatMoney, getCurrencyIcon } from "../../currencyHelpers";
+import { ALL_DATES, inRange, dayKey, computeProgression, spanOfTransactions, rangeLabel } from "../../dateRange";
+import FinanceChart from "../../Reusable/FinanceChart";
+import DateRangeFilter from "../../Reusable/DateRangeFilter";
 
 const TABS = ["All", "Manual", "From Actions"];
 
@@ -20,9 +24,43 @@ export default function ExpensesPage() {
   const { user } = useOutletContext() || {};
   const currency = user?.company_currency || "NGN";
   const { data: transactions, setData: setTransactions, loading } = useCachedResource(TRANSACTIONS_CACHE_KEY, fetchTransactions);
-  const { data: summary, refresh: refreshSummary } = useCachedResource(TRANSACTIONS_SUMMARY_CACHE_KEY, fetchTransactionsSummary);
+  const { data: allTimeSummary, refresh: refreshAllTimeSummary } = useCachedResource(TRANSACTIONS_SUMMARY_CACHE_KEY, fetchTransactionsSummary);
   const [tab, setTab] = useState("All");
   const [category, setCategory] = useState("All");
+  // Same filter as the dashboard; starts on "All dates" so nothing older is hidden.
+  const [dateRange, setDateRange] = useState(ALL_DATES);
+
+  // Summary cards follow the date filter: "All dates" uses the cached
+  // all-time totals; any other range asks the server for that range's
+  // totals. summaryVersion re-asks after anything that changes the money
+  // (create, edit, approve...), the same moments the all-time totals refresh.
+  const [rangeSummary, setRangeSummary] = useState(null);
+  const [summaryVersion, setSummaryVersion] = useState(0);
+  const rangeFrom = dateRange.start ? dayKey(dateRange.start) : null;
+  const rangeTo = dateRange.end ? dayKey(dateRange.end) : null;
+  useEffect(() => {
+    if (!rangeFrom) return undefined;
+    let cancelled = false;
+    setRangeSummary(null);
+    fetchTransactionsSummaryForRange(rangeFrom, rangeTo)
+      .then((data) => !cancelled && setRangeSummary(data))
+      .catch((err) => console.error("Failed to load totals for the selected dates:", err));
+    return () => {
+      cancelled = true;
+    };
+  }, [rangeFrom, rangeTo, summaryVersion]);
+  const summary = rangeFrom ? rangeSummary : allTimeSummary;
+
+  // Same chart as the dashboard, following the date filter (like the cards
+  // above it); "All dates" spans from the first transaction to today.
+  const { series: chartSeries } = useMemo(() => {
+    const chartRange = dateRange.preset === "all" ? spanOfTransactions(transactions) : dateRange;
+    return computeProgression(transactions, chartRange);
+  }, [transactions, dateRange]);
+  const refreshSummary = () => {
+    refreshAllTimeSummary();
+    setSummaryVersion((v) => v + 1);
+  };
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [addingNew, setAddingNew] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -60,8 +98,9 @@ export default function ExpensesPage() {
     if (tab === "Manual") l = l.filter((t) => !t.taskId);
     if (tab === "From Actions") l = l.filter((t) => t.taskId);
     if (category !== "All") l = l.filter((t) => t.category === category);
+    if (dateRange.preset !== "all") l = l.filter((t) => inRange(t.occurredAt, dateRange));
     return l;
-  }, [transactions, tab, category]);
+  }, [transactions, tab, category, dateRange]);
 
   // Only posted entries are real money moved -- matches what the
   // server-computed summary cards above already count. Voided and rejected
@@ -190,7 +229,7 @@ export default function ExpensesPage() {
   ];
 
   return (
-    <div className="w-full h-full overflow-auto bg-gray-50 dark:bg-gray-950 p-3 sm:p-6 flex flex-col gap-4 sm:gap-6">
+    <div className="w-full h-full overflow-auto overscroll-contain bg-gray-50 dark:bg-gray-950 p-3 sm:p-6 flex flex-col gap-4 sm:gap-6">
       {/* Plain flexbox, not grid -- a grid column is a hard-fixed width, so
           a number that grows past it either overflows or forces an awkward
           wrap that throws the row's alignment off. Two per row only below
@@ -213,14 +252,25 @@ export default function ExpensesPage() {
               <card.icon className={`w-4 h-4 lg:w-5 lg:h-5 ${card.color}`} />
             </div>
             <div className="min-w-0">
-              <p className="text-base lg:text-2xl font-bold text-gray-900 dark:text-gray-100 break-words">
+              <p className="text-sm sm:text-base lg:text-xl font-bold text-gray-900 dark:text-gray-100 leading-tight break-words">
                 {!summary ? "—" : card.isCount ? card.value ?? 0 : formatMoney(card.value, currency)}
               </p>
-              <p className="text-xs lg:text-sm text-gray-500 dark:text-gray-400 break-words">{card.label}</p>
+              <p className="text-[0.6875rem] lg:text-xs italic font-medium tracking-wide text-gold-700 dark:text-gold-400 mt-0.5 break-words">{card.label}</p>
             </div>
           </div>
         ))}
       </div>
+
+      {!loading && (
+        <div className="bg-white dark:bg-gray-900 -mx-3 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5">
+          <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100 mb-2 sm:mb-4">Credits &amp; Debits</h2>
+          <FinanceChart
+            series={chartSeries}
+            currency={currency}
+            title={`Credits & Debits · ${dateRange.preset === "all" ? "All dates" : rangeLabel(dateRange)}`}
+          />
+        </div>
+      )}
 
       <div className="bg-white dark:bg-gray-900 rounded-none sm:rounded-xl border-0 sm:border border-gray-200 dark:border-gray-800 shadow-sm -mx-3 sm:mx-0 py-3 sm:p-5">
         {/* Horizontal padding lives on these two header blocks, not on the
@@ -230,7 +280,7 @@ export default function ExpensesPage() {
             either side. */}
         <div className="flex items-start justify-between gap-3 mb-4 px-3 sm:px-0">
           <div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">All Transactions</h2>
+            <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">All Transactions</h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">{filtered.length} entries · net {formatMoney(total, currency)}</p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -289,6 +339,7 @@ export default function ExpensesPage() {
               <option key={c}>{c}</option>
             ))}
           </select>
+          <DateRangeFilter value={dateRange} onChange={setDateRange} allowAll />
         </div>
 
         {/* Shared autocomplete source for the inline category/vendor inputs --

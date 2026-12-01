@@ -1,10 +1,17 @@
 import axios from "axios";
 
 // 1️⃣ DEFINE BASE URL
-let BASE_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").trim();
+// Local development (npm run dev) with no VITE_API_URL: call "/api" on the
+// same address the page came from, and let the Vite dev server forward it to
+// the backend on this machine (see the proxy in vite.config.js). That way a
+// phone on the same Wi-Fi, opening http://<laptop-ip>:5173, reaches the
+// laptop's backend too -- "127.0.0.1" on a phone would mean the phone itself.
+// Deployed builds (Vercel) set VITE_API_URL and are unaffected.
+let BASE_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "/api" : "http://127.0.0.1:8000")).trim();
 
 // Ensure protocol is present (default to https:// if missing, unless localhost)
-if (!BASE_URL.startsWith("http://") && !BASE_URL.startsWith("https://")) {
+// -- a same-address path like "/api" is left as it is.
+if (!BASE_URL.startsWith("/") && !BASE_URL.startsWith("http://") && !BASE_URL.startsWith("https://")) {
   BASE_URL = `https://${BASE_URL}`;
 }
 

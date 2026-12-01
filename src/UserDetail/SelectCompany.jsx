@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "./AuthComponents/AuthLayout";
 import AuthCard from "./AuthComponents/AuthCard";
-import Logo from "./AuthComponents/Logo";
 import AuthButton from "./AuthComponents/AuthButton";
 import AuthIconTile from "./AuthComponents/AuthIconTile";
 import AuthOutlineButton from "./AuthComponents/AuthOutlineButton";
@@ -56,7 +55,6 @@ const SelectCompany = () => {
     <AuthLayout>
       <AuthCard>
         <div className="flex flex-col items-center mt-4 md:mt-0">
-          <Logo />
           <AuthIconTile className="mt-6 md:mt-0">
             <Layers className="w-7 h-7" strokeWidth={2.25} />
           </AuthIconTile>

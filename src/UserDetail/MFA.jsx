@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "./AuthComponents/AuthLayout";
 import AuthCard from "./AuthComponents/AuthCard";
-import Logo from "./AuthComponents/Logo";
 import InputField from "./AuthComponents/InputField";
 import AuthButton from "./AuthComponents/AuthButton";
 import api from "../api";
@@ -80,7 +79,6 @@ const Mfa = () => {
       <AuthCard>
         {/* Top Section */}
         <div className="flex flex-col items-center mt-4 md:mt-0">
-          <Logo />
           <h2 className="text-xl font-bold text-gray-900 text-center mt-6">
             2-Step Verification
           </h2>
