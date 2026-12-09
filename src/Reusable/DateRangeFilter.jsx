@@ -29,7 +29,9 @@ const CUSTOM_TABS = [
 // Phones: the list opens as a sheet from the bottom of the screen with full
 // size tap targets. Wider screens: a dropdown under the button.
 // allowAll adds "All dates" at the top of the list (no date limit).
-export default function DateRangeFilter({ value, onChange, align = "right", allowAll = false }) {
+// compact: a small text button for a toolbar ("December 2026" with a
+// calendar and an arrow) instead of the bordered box.
+export default function DateRangeFilter({ value, onChange, align = "right", allowAll = false, compact = false }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState("list"); // "list" | "custom"
   const [tab, setTab] = useState("range");
@@ -82,13 +84,18 @@ export default function DateRangeFilter({ value, onChange, align = "right", allo
         onClick={() => (open ? setOpen(false) : openPanel())}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 sm:gap-2 min-h-11 sm:min-h-0 max-w-[9.5rem] sm:max-w-none px-2.5 sm:px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 hover:border-brand-500 transition-colors"
+        aria-label={compact ? `Dates: ${value.preset === "all" ? "All dates" : rangeLabel(value)}` : undefined}
+        className={compact
+          ? `min-w-0 inline-flex items-center gap-1 h-8 pl-1.5 pr-1 rounded-full text-[0.6875rem] sm:text-xs font-semibold text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ${open ? "bg-gray-100 dark:bg-gray-800" : ""}`
+          : "inline-flex items-center gap-1.5 sm:gap-2 min-h-11 sm:min-h-0 max-w-[9.5rem] sm:max-w-none px-2.5 sm:px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 hover:border-brand-500 transition-colors"}
       >
-        <Calendar className="w-4 h-4 flex-shrink-0 text-brand-600 dark:text-gold-400" />
+        <Calendar className={`${compact ? "w-3.5 h-3.5" : "w-4 h-4"} flex-shrink-0 text-brand-600 dark:text-gold-400`} />
         {/* Phones show just "This month" (or the custom range, cut short if
             long); wider screens add the actual dates. */}
         <span className="text-left truncate">
-          {presetName ? (
+          {compact ? (
+            value.preset === "all" ? "All dates" : rangeLabel(value)
+          ) : presetName ? (
             <>
               <span className="font-semibold">{presetName}</span>
               <span className="hidden sm:inline"> · {rangeLabel(value)}</span>
@@ -97,7 +104,7 @@ export default function DateRangeFilter({ value, onChange, align = "right", allo
             rangeLabel(value)
           )}
         </span>
-        <ChevronDown className={`w-4 h-4 flex-shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`${compact ? "w-3.5 h-3.5" : "w-4 h-4"} flex-shrink-0 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (

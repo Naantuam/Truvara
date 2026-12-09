@@ -12,7 +12,11 @@ const TEST_USER = { username: "Test User", email: "test@example.com", is_superus
 export default function Layout() {
     const location = useLocation();
     const header = getPageHeader(location.pathname);
-    const [sidebarOpen, setSidebarOpen] = useState(true);
+    // Open on tablets and desktops; closed on phones, where the menu covers
+    // the page -- it opens from the Topbar button when needed.
+    const [sidebarOpen, setSidebarOpen] = useState(() =>
+        typeof window === "undefined" || !window.matchMedia ? true : window.matchMedia("(min-width: 768px)").matches
+    );
     const [user, setUser] = useState(() => {
         try {
             const saved = localStorage.getItem("user");
@@ -97,7 +101,7 @@ export default function Layout() {
             - On Mobile, it stays 'ml-0' so the content remains full width behind the sidebar.
         */}
                 <main
-                    className={`flex-1 min-w-0 flex flex-col overflow-hidden transition-all duration-300 ease-in-out ${sidebarOpen ? "md:ml-60 lg:ml-64" : "ml-0"
+                    className={`flex-1 min-w-0 flex flex-col overflow-hidden transition-all duration-300 ease-in-out ${sidebarOpen ? "md:ml-60 lg:ml-64" : "md:ml-16"
                         }`}
                 >
                     {/* Desktop shows the page title/subtitle in the Topbar instead (see

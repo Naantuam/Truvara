@@ -1,11 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { XMarkIcon } from '@heroicons/react/24/outline';
 import { Squares2X2Icon } from '@heroicons/react/24/solid';
-import { FileText, CheckSquare, Users, ListChecks, DollarSign, BarChart3, Settings as SettingsIcon } from 'lucide-react';
-import BrandMark from './BrandMark';
-import SunMoonToggle from './SunMoonToggle';
-import useTheme from './useTheme';
+import { FileText, CheckSquare, Users, ListChecks, DollarSign, BarChart3, Settings as SettingsIcon, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { hasModuleAccess } from '../moduleAccess';
 import { getCurrencyIcon } from '../currencyHelpers';
 import useCachedResource from '../useCachedResource';
@@ -57,7 +53,6 @@ const NAV_GROUPS = [
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen, user }) {
     const location = useLocation();
-    const { theme, toggleTheme } = useTheme();
     const { data: pendingCounts, refresh: refreshPendingCounts } = useCachedResource(PENDING_COUNTS_CACHE_KEY, fetchPendingCounts);
 
     // Cheap COUNT(*) query, so refreshing on every navigation (not just once
@@ -88,36 +83,38 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, user }) {
                     }`}
             >
                 {/* Container for content with internal padding */}
-                {/* The links spread out to fill the sidebar's height (the nav
-                    below is flex-1 with evenly shared gaps), so a tall screen
-                    gets roomier spacing instead of a block of links with empty
-                    white space under it. On a short screen the gaps shrink to a
-                    minimum first; scrolling only kicks in as a last resort. */}
-                <div className="px-4 pt-4 sm:pt-6 pb-4 sm:pb-6 h-full overflow-y-auto overscroll-contain relative flex flex-col">
+                {/* The links stack from the top with a fixed gap between
+                    groups; a short screen scrolls. (They used to spread out
+                    to fill the height, which left big gaps when someone only
+                    has access to a few pages.) Desktop rows are a little tighter
+                    so the whole menu fits a laptop window; if a window is
+                    shorter still, it scrolls without showing a scrollbar. */}
+                <div className="px-4 pt-4 sm:pt-5 pb-4 sm:pb-5 h-full overflow-y-auto overscroll-contain relative flex flex-col [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 
-                    {/* Close button - Visible on Mobile AND Desktop now */}
-                    {/* Same round, black button as the Topbar's icons. */}
-                    <button
-                        onClick={() => setSidebarOpen(false)}
-                        className="absolute top-2 right-2 z-50 w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gold-300 dark:border-gold-500/40 bg-gold-50 dark:bg-gold-500/10 text-black dark:text-gold-200 shadow-sm hover:bg-brand-500 hover:border-brand-500 hover:text-gold-300 dark:hover:bg-brand-500 dark:hover:text-gold-300 active:scale-95 transition"
-                        title="Close Sidebar"
-                        aria-label="Close menu"
-                    >
-                        <XMarkIcon className="h-4 w-4" />
-                    </button>
-
-                    {/* Header with brand mark */}
-                    <div className="flex flex-col items-center gap-2 pt-1 pb-4 sm:pb-6 flex-shrink-0">
-                        <SunMoonToggle theme={theme} onToggle={toggleTheme} />
-                        <BrandMark variant={theme} className="w-24 sm:w-32 h-auto" />
+                    {/* Header: the compact horizontal logo with the collapse button
+                        beside it on the same row (the light/dark switch now
+                        lives in the Topbar). */}
+                    <div className="flex items-center justify-between gap-2 pb-8 md:pb-7 flex-shrink-0">
+                        {/* Light and dark versions swap with the page's dark mode
+                            itself, so the Topbar's switch updates them instantly. */}
+                        <img src="/assets/truvara-logo-horizontal-compact.png" alt="Truvara" className="h-8 w-auto dark:hidden" />
+                        <img src="/assets/truvara-logo-horizontal-compact-dark.png" alt="Truvara" className="h-8 w-auto hidden dark:block" />
+                        <button
+                            onClick={() => setSidebarOpen(false)}
+                            className="w-9 h-9 flex items-center justify-center rounded-lg border border-transparent text-black hover:bg-brand-50 hover:text-brand-700 dark:border-gold-500/40 dark:bg-gold-500/10 dark:text-gold-200 dark:shadow-sm dark:hover:bg-brand-500 dark:hover:border-brand-500 dark:hover:text-gold-300 active:scale-95 transition"
+                            title="Hide menu"
+                            aria-label="Hide menu"
+                        >
+                            <PanelLeftClose className="h-5 w-5" />
+                        </button>
                     </div>
 
                     {/* Navigation links */}
-                    <nav className="flex-1 flex flex-col justify-evenly gap-3 min-h-fit">
+                    <nav className="flex flex-col gap-5 md:gap-3">
                         {allowedGroups.map((group, index) => (
-                            <div key={group.section || `root-${index}`} className="space-y-1">
+                            <div key={group.section || `root-${index}`} className="space-y-2">
                                 {group.section && (
-                                    <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                                    <p className="px-3 text-[0.6875rem] font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">
                                         {group.section}
                                     </p>
                                 )}
@@ -132,15 +129,16 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, user }) {
                                             className={classNames(
                                                 isActive
                                                     ? "bg-brand-600 text-white shadow-sm"
-                                                    : "text-gray-600 hover:bg-brand-50 hover:text-brand-700 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gold-400",
-                                                "group flex items-center gap-2.5 sm:gap-3 px-3 py-2.5 sm:py-3 text-[0.8125rem] sm:text-sm font-medium rounded-lg transition-all duration-200"
+                                                    : "text-gray-800 hover:bg-gold-50 hover:text-brand-700 dark:text-gray-200 dark:hover:bg-gold-500/10 dark:hover:text-gold-200",
+                                                "group flex items-center gap-3 px-3 py-2.5 md:py-2 text-sm sm:text-[0.9375rem] font-bold rounded-lg transition-all duration-200"
                                             )}
                                         >
                                             <Icon
                                                 className={classNames(
-                                                    // Phones: black icons, like the Topbar; wider screens keep the softer grey.
-                                                    isActive ? "text-white" : "text-black sm:text-gray-400 group-hover:text-brand-700 dark:text-gray-200 sm:dark:text-gray-500 dark:group-hover:text-gold-400",
-                                                    "h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0"
+                                                    // Coloured icons: green, turning gold with a soft glow (and a
+                                                    // touch bigger) on hover. Dark mode: gold, brightening.
+                                                    isActive ? "text-white" : "text-brand-400 group-hover:text-gold-600 dark:text-gold-400 dark:group-hover:text-gold-200 group-hover:scale-110 group-hover:drop-shadow-[0_0_6px_rgba(195,156,85,0.6)] dark:group-hover:drop-shadow-[0_0_8px_rgba(234,211,159,0.7)] transition-all duration-200",
+                                                    "h-5 w-5 sm:h-[1.375rem] sm:w-[1.375rem] flex-shrink-0"
                                                 )}
                                             />
                                             <span className="flex-1">{item.name}</span>
@@ -162,6 +160,56 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen, user }) {
                     </nav>
                 </div>
             </div>
+
+            {/* Collapsed rail (tablet and desktop): when the menu is hidden,
+                a narrow strip keeps every page reachable as an icon, with
+                its name on hover, the same pending-count dots, and the button
+                to bring the full menu back at the top (the logo moves to the
+                Topbar while the menu is collapsed). Phones hide the
+                menu completely instead and reopen it from the Topbar. */}
+            {!sidebarOpen && (
+                <div className="hidden md:flex fixed top-0 left-0 z-40 h-dvh w-16 flex-col items-center bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 shadow-sm py-4">
+                    <button
+                        onClick={() => setSidebarOpen(true)}
+                        className="mb-4 w-10 h-10 flex items-center justify-center rounded-lg border border-transparent text-black hover:bg-brand-50 hover:text-brand-700 dark:border-gold-500/40 dark:bg-gold-500/10 dark:text-gold-200 dark:shadow-sm dark:hover:bg-brand-500 dark:hover:border-brand-500 dark:hover:text-gold-300 transition"
+                        title="Show menu"
+                        aria-label="Show menu"
+                    >
+                        <PanelLeftOpen className="h-5 w-5" />
+                    </button>
+                    <nav className="flex-1 w-full flex flex-col items-center overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        {allowedGroups.map((group, index) => (
+                            <div key={group.section || `rail-${index}`} className="w-full flex flex-col items-center gap-1">
+                                {index > 0 && <span className="w-6 h-px bg-gray-200 dark:bg-gray-700 my-2" aria-hidden="true" />}
+                                {group.items.map((item) => {
+                                    const isActive = location.pathname.startsWith(item.href);
+                                    const Icon = item.app === 'expenses' ? getCurrencyIcon(user?.company_currency) : item.icon;
+                                    const count = item.countKey ? pendingCounts?.[item.countKey] : null;
+                                    return (
+                                        <Link
+                                            key={item.name}
+                                            to={item.href}
+                                            title={item.name}
+                                            aria-label={item.name}
+                                            className={classNames(
+                                                isActive
+                                                    ? "bg-brand-600 text-white shadow-sm"
+                                                    : "text-brand-400 dark:text-gold-400 hover:bg-gold-50 hover:text-gold-600 dark:hover:bg-gold-500/10 dark:hover:text-gold-200",
+                                                "group relative w-10 h-10 flex items-center justify-center rounded-lg transition-colors"
+                                            )}
+                                        >
+                                            <Icon className={classNames("h-5 w-5", !isActive && "group-hover:scale-110 group-hover:drop-shadow-[0_0_6px_rgba(195,156,85,0.6)] dark:group-hover:drop-shadow-[0_0_8px_rgba(234,211,159,0.7)] transition-all duration-200")} />
+                                            {!!count && (
+                                                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-gold-500 ring-2 ring-white dark:ring-gray-900" aria-hidden="true" />
+                                            )}
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        ))}
+                    </nav>
+                </div>
+            )}
         </div>
     )
 }

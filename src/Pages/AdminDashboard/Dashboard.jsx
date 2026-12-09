@@ -1,6 +1,5 @@
 import DashboardStats from "./DashboardStats";
 import RecentDecisions from "./RecentDecisions";
-import PendingApprovals from "./PendingApprovals";
 import TeamActivity from "./TeamActivity";
 import OnboardingBanner from "../Onboarding/OnboardingBanner";
 
@@ -10,10 +9,9 @@ export default function Dashboard() {
       <OnboardingBanner />
       <DashboardStats />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        <RecentDecisions />
-        <PendingApprovals />
-      </div>
+      {/* Pending approvals now live inside Recent Decisions (its "Needs
+          approval" filter), so it takes the full width on its own. */}
+      <RecentDecisions />
 
       <TeamActivity />
     </div>

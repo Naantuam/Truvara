@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Tailwind v4 dropped the pointer cursor on buttons: bring it back so
+   everything clickable shows the hand, app-wide. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
 /* Truvara brand palette — sampled directly from the logo (green #1D4230, gold #C39C55) */
 @theme {
   --color-brand-50: #eaf2ed;
@@ -55,3 +66,11 @@
   scroll-snap-type: y mandatory;
 }
 
+
+/* Printing a transaction receipt (TransactionDetailsModal "Print"): only the
+   receipt paper is printed, at the top of the page, nothing else. */
+@media print {
+  body * { visibility: hidden !important; transition: none !important; animation: none !important; }
+  .print-receipt, .print-receipt * { visibility: visible !important; }
+  .print-receipt { position: fixed; inset: 0 auto auto 0; width: 100%; max-width: 36rem; margin: 0 auto; right: 0; }
+}

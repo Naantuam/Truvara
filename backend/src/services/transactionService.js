@@ -1,5 +1,6 @@
 import { recordAuditEvent } from "../utils/audit.js";
 import { loadUserMap, attachUser } from "../utils/hydrateUsers.js";
+import { matchCategory, categoryErrorMessage, loadCustomCategories } from "./categoryService.js";
 
 export class TransactionError extends Error {
   constructor(message, status = 400) {
@@ -32,6 +33,16 @@ async function hydrate(db, transactions) {
     voidedBy: attachUser(userMap, t.voidedById),
   }));
   return Array.isArray(transactions) ? withUsers : withUsers[0];
+}
+
+// The category a transaction is saved with must be on the company's list
+// (presets + its own) for that type; returns the name as listed. Older
+// transactions keep a category that isn't on the list until it's changed --
+// see updateTransaction.
+async function resolveCategory(tx, companyId, name, type) {
+  const result = matchCategory(name, type, await loadCustomCategories(tx, companyId));
+  if (result.error) throw new TransactionError(categoryErrorMessage(name, type, result));
+  return result.name;
 }
 
 async function assertDecisionInCompany(tx, companyId, decisionId) {
@@ -87,6 +98,7 @@ export async function createTransaction(db, actor, input) {
   const transaction = await db.$transaction(async (tx) => {
     await assertDecisionInCompany(tx, actor.companyId, input.decisionId);
     await assertTaskInCompany(tx, actor.companyId, input.taskId);
+    const category = input.category ? await resolveCategory(tx, actor.companyId, input.category, input.type) : null;
 
     const created = await tx.transaction.create({
       data: {
@@ -103,7 +115,7 @@ export async function createTransaction(db, actor, input) {
         currency: actor.companyCurrency || "NGN",
         narration: input.narration ?? null,
         counterparty: input.counterparty ?? null,
-        category: input.category ?? null,
+        category,
         occurredAt: input.occurredAt,
       },
       include: includeRelated,
@@ -132,13 +144,27 @@ export async function updateTransaction(db, actor, id, input) {
       throw new TransactionError("Only a transaction still awaiting approval can be edited.", 409);
     }
 
+    // Check the category only when it or the type changes. An older
+    // category that was never on the list is kept as it is if only the type
+    // changes; a listed category must match the (new) type.
+    const type = input.type ?? transaction.type;
+    let category = input.category ?? transaction.category;
+    const categoryChanged = input.category !== undefined && input.category !== transaction.category;
+    if (category && (categoryChanged || type !== transaction.type)) {
+      const result = matchCategory(category, type, await loadCustomCategories(tx, actor.companyId));
+      if (result.name) category = result.name;
+      else if (categoryChanged || result.error === "wrong-type") {
+        throw new TransactionError(categoryErrorMessage(category, type, result));
+      }
+    }
+
     const result = await tx.transaction.update({
       where: { id },
       data: {
-        type: input.type ?? transaction.type,
+        type,
         narration: input.narration ?? transaction.narration,
         counterparty: input.counterparty ?? transaction.counterparty,
-        category: input.category ?? transaction.category,
+        category,
         amount: input.amount ?? transaction.amount,
         occurredAt: input.occurredAt ?? transaction.occurredAt,
         modifiedById: actor.userId,

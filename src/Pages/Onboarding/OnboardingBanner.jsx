@@ -24,8 +24,10 @@ export default function OnboardingBanner() {
     };
   }, [canEdit]);
 
-  if (!canEdit || !profile || profile.completedAt) return null;
-  const done = profile.completedSteps.length;
+  // Defensive: an unexpected reply hides the banner rather than crashing the
+  // whole dashboard.
+  if (!canEdit || !profile || profile.completedAt || !Array.isArray(profile.steps)) return null;
+  const done = Array.isArray(profile.completedSteps) ? profile.completedSteps.length : 0;
   const total = profile.steps.length;
 
   return (

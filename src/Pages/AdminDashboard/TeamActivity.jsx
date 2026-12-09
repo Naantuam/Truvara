@@ -26,17 +26,17 @@ export default function TeamActivity() {
           {groupByWhen(list, (item) => item.createdAt).map((group) => (
             <section key={group.label}>
               <h3 className="text-[0.6875rem] font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-400 mb-2">{group.label}</h3>
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-2.5 sm:gap-3">
                 {group.items.map((item) => (
                   <li key={item.id} className="flex items-start gap-2.5">
                     <PersonInitials name={item.actor} className="mt-0.5" />
                     <div className="min-w-0">
-                      <p className="text-sm text-gray-800 dark:text-gray-200 break-words">
+                      <p className="text-xs sm:text-sm text-gray-900 dark:text-gray-100 break-words">
                         <span className="font-semibold">{item.actor}</span> {item.action}
                         {item.target ? ` "${item.target}"` : ""}
                       </p>
                       {group.label === "Today" && (
-                        <p className="text-[0.6875rem] text-gray-700 dark:text-gray-300 mt-0.5">{getRelativeTime(item.createdAt)}</p>
+                        <p className="text-[0.625rem] sm:text-[0.6875rem] text-gray-900 dark:text-gray-100 mt-0.5">{getRelativeTime(item.createdAt)}</p>
                       )}
                     </div>
                   </li>

@@ -1,6 +1,6 @@
 import { createElement, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { User, Building2, Users, ShieldCheck, LogOut, ChevronDown } from "lucide-react";
+import { User, Building2, Users, ShieldCheck, LogOut, ChevronDown, Moon, MessageSquarePlus } from "lucide-react";
 import { logout } from "../authSession";
 import { initialsFor as initialsForName } from "../nameHelpers";
 
@@ -18,7 +18,9 @@ const LINKS = [
 // initials (in place of the name + role text, which crowded the bar on
 // phones). Opens a menu with who is signed in, shortcuts into Settings,
 // and Log out.
-export default function ProfileMenu({ user, loadingAuth }) {
+// Phones also get "Dark mode" and "Report feedback" here, since the Topbar
+// only keeps the bell and this button at phone width.
+export default function ProfileMenu({ user, loadingAuth, theme, onToggleTheme, onOpenFeedback }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const location = useLocation();
@@ -82,7 +84,7 @@ export default function ProfileMenu({ user, loadingAuth }) {
           </div>
 
           {user?.company_name && (
-            <p className="px-4 pt-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 truncate">
+            <p className="px-4 pt-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-900 dark:text-gray-100 truncate">
               {user.company_name}
             </p>
           )}
@@ -100,6 +102,38 @@ export default function ProfileMenu({ user, loadingAuth }) {
               </li>
             ))}
           </ul>
+
+          <div className="md:hidden border-t border-gray-100 dark:border-gray-700 py-1">
+            {onToggleTheme && (
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={theme === "dark"}
+                onClick={onToggleTheme}
+                className="w-full flex items-center justify-between gap-3 px-4 min-h-11 text-sm text-gray-700 dark:text-gray-200 hover:bg-brand-50 dark:hover:bg-gray-700 transition-colors"
+              >
+                <span className="flex items-center gap-3">
+                  <Moon className="w-4 h-4 flex-shrink-0" /> Dark mode
+                </span>
+                <span className={`relative w-9 h-5 rounded-full transition-colors ${theme === "dark" ? "bg-brand-500" : "bg-gray-300"}`}>
+                  <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${theme === "dark" ? "translate-x-4" : ""}`} />
+                </span>
+              </button>
+            )}
+            {onOpenFeedback && (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  onOpenFeedback();
+                }}
+                className="w-full flex items-center gap-3 px-4 min-h-11 text-sm text-gray-700 dark:text-gray-200 hover:bg-brand-50 hover:text-brand-700 dark:hover:bg-gray-700 dark:hover:text-gold-300 transition-colors"
+              >
+                <MessageSquarePlus className="w-4 h-4 flex-shrink-0" /> Report feedback
+              </button>
+            )}
+          </div>
 
           <div className="border-t border-gray-100 dark:border-gray-700 py-1">
             <button

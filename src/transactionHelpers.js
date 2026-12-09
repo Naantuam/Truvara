@@ -12,6 +12,28 @@ export const fetchTransactionsSummary = () => api.get("/transactions/summary/").
 export const fetchTransactionsSummaryForRange = (from, to) =>
   api.get("/transactions/summary/", { params: { from, to } }).then((res) => res.data);
 
+// Transaction categories: the preset list every company starts with plus
+// the company's own (added in Settings). [{ name, type, preset, id? }].
+// PRESET_CATEGORIES mirrors backend/src/services/categoryService.js -- it is
+// only the fallback while the real list loads (or if loading it fails), the
+// server always has the final say on what's allowed.
+export const TRANSACTION_CATEGORIES_CACHE_KEY = "transaction-categories";
+export const fetchTransactionCategories = () => api.get("/transactions/categories/").then((res) => res.data);
+export const PRESET_CATEGORIES = {
+  INCOME: ["Sales", "Services", "Loans & Capital", "Refunds", "Other Income"],
+  EXPENSE: ["Salaries", "Rent", "Utilities", "Transport & Fuel", "Supplies", "Equipment", "Bank Charges", "Taxes", "Marketing", "Other Expense"],
+};
+export const PRESET_CATEGORY_LIST = Object.entries(PRESET_CATEGORIES).flatMap(([type, names]) => names.map((name) => ({ name, type, preset: true })));
+export const categoriesForType = (list, type) => (list || PRESET_CATEGORY_LIST).filter((c) => c.type === type).map((c) => c.name);
+// The listed entry for a name (case-insensitive), or undefined.
+export const findCategory = (list, name) => {
+  const key = String(name || "").trim().toLowerCase();
+  return key ? (list || PRESET_CATEGORY_LIST).find((c) => c.name.toLowerCase() === key) : undefined;
+};
+// Filter key for transactions with no category, or one from before the list
+// existed (or since removed from it).
+export const UNLISTED_CATEGORY = "__unlisted";
+
 // Tab-separated so a copied row pastes straight into real spreadsheet cells
 // (the same format Excel/Sheets use internally for copy/paste) instead of
 // one run-on string -- matches the actual workflow this is for: pulling a

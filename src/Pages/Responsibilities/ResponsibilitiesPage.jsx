@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { User, Loader2, Plus } from "lucide-react";
+import { User, Loader2, Plus, Maximize2, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import api from "../../api";
 import DepartmentAvatar from "./DepartmentAvatar";
 import ResponsibilityDetailsModal from "./ResponsibilityDetailsModal";
@@ -16,6 +17,7 @@ import useCachedResource from "../../useCachedResource";
 export default function ResponsibilitiesPage() {
   const { data: tasks, setData: setTasks, loading } = useCachedResource(TASKS_CACHE_KEY, fetchTasks);
   const [detailsFor, setDetailsFor] = useState(null);
+  const [tableExpanded, setTableExpanded] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const [assignToId, setAssignToId] = useState("");
 
@@ -49,6 +51,33 @@ export default function ResponsibilitiesPage() {
       completedCount: p.tasks.filter((t) => t.status === "COMPLETED").length,
     }));
   }, [tasks]);
+
+  // Shown in its card and, on phones, in the full-screen "Expand" view.
+  const workloadTable = (
+    <table className="w-full text-sm">
+      <thead>
+        <tr className="text-left text-xs font-semibold text-gray-900 dark:text-gray-100 uppercase border-b border-gray-200 dark:border-gray-800">
+          <th className="pb-2 pr-4">Person</th>
+          <th className="pb-2 pr-4">Active Tasks</th>
+          <th className="pb-2">Completed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {people.map((p, index) => (
+          <tr key={p.id} className="border-b border-gray-50 dark:border-gray-800/60 last:border-0">
+            <td className="py-3 pr-4">
+              <div className="flex items-center gap-2">
+                <DepartmentAvatar name={p.name} index={index} size="sm" />
+                <span className="text-gray-900 dark:text-gray-100">{p.name}</span>
+              </div>
+            </td>
+            <td className="py-3 pr-4 text-gray-900 dark:text-gray-100">{p.activeCount}</td>
+            <td className="py-3 text-gray-900 dark:text-gray-100">{p.completedCount}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 
   return (
     <div className="w-full h-full overflow-auto overscroll-contain bg-gray-50 dark:bg-gray-950 p-4 sm:p-6 flex flex-col gap-4 sm:gap-6">
@@ -117,35 +146,43 @@ export default function ResponsibilitiesPage() {
           </div>
 
           <div className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5">
-            <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100 mb-3 sm:mb-4">Workload Summary</h2>
+            <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4">
+              <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">Workload Summary</h2>
+              <button
+                type="button"
+                onClick={() => setTableExpanded(true)}
+                className="sm:hidden inline-flex items-center gap-1.5 min-h-11 px-2 -mr-2 text-xs font-semibold text-brand-600 dark:text-gold-400"
+              >
+                <Maximize2 className="w-4 h-4" /> Expand table
+              </button>
+            </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs font-medium text-gray-400 dark:text-gray-500 uppercase border-b border-gray-100 dark:border-gray-800">
-                    <th className="pb-2 pr-4">Person</th>
-                    <th className="pb-2 pr-4">Active Tasks</th>
-                    <th className="pb-2">Completed</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {people.map((p, index) => (
-                    <tr key={p.id} className="border-b border-gray-50 dark:border-gray-800/60 last:border-0">
-                      <td className="py-3 pr-4">
-                        <div className="flex items-center gap-2">
-                          <DepartmentAvatar name={p.name} index={index} size="sm" />
-                          <span className="text-gray-900 dark:text-gray-100">{p.name}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 pr-4 text-gray-800 dark:text-gray-200">{p.activeCount}</td>
-                      <td className="py-3 text-gray-800 dark:text-gray-200">{p.completedCount}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              {workloadTable}
             </div>
           </div>
         </>
       )}
+
+      {tableExpanded &&
+        createPortal(
+          <div role="dialog" aria-label="Workload summary table" className="fixed inset-0 z-[45] bg-white dark:bg-gray-950 flex flex-col">
+            <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-gray-200 dark:border-gray-800">
+              <p className="text-sm font-bold text-gray-900 dark:text-gray-100">Workload Summary ({people.length})</p>
+              <button
+                type="button"
+                onClick={() => setTableExpanded(false)}
+                aria-label="Close table"
+                className="w-11 h-11 rounded-lg flex items-center justify-center text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-auto overscroll-contain px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              {workloadTable}
+            </div>
+          </div>,
+          document.body
+        )}
 
       <ResponsibilityDetailsModal person={detailsFor} index={people.findIndex((p) => p.id === detailsFor?.id)} onClose={() => setDetailsFor(null)} />
       <AddActionModal

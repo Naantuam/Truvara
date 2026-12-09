@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useLocation } from "react-router-dom";
-import { Bars3Icon } from "@heroicons/react/24/outline";
-import { Bell, Loader2 } from "lucide-react";
+import { Bell, Loader2, PanelLeftOpen } from "lucide-react";
 import api from "../api";
 import useCachedResource from "../useCachedResource";
 import { DASHBOARD_ACTIVITY_CACHE_KEY, fetchRecentActivity, getRelativeTime } from "../dashboardHelpers";
@@ -10,9 +9,13 @@ import NotificationDetailsModal from "./NotificationDetailsModal";
 import FeedbackWidget from "./FeedbackWidget";
 import PageTag from "./PageTag";
 import ProfileMenu from "./ProfileMenu";
+import SunMoonToggle from "./SunMoonToggle";
+import useTheme from "./useTheme";
 
 export default function TopBar({ sidebarOpen = true, setSidebarOpen = () => { }, user = null, loadingAuth = true }) {
   const location = useLocation();
+  const { theme, toggleTheme } = useTheme();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const header = getPageHeader(location.pathname);
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -57,16 +60,31 @@ export default function TopBar({ sidebarOpen = true, setSidebarOpen = () => { },
           full header width below, not placed here -- the sidebar is `fixed`
           with a higher z-index than this header, so it visually covers
           anything in this left column; centering keeps the title clear of it. */}
-      <div className="flex items-center flex-shrink-0">
+      <div className={`flex items-center flex-shrink-0 ${!sidebarOpen ? "md:pl-16" : ""}`}>
+        {/* Tablet/desktop with the menu collapsed: the logo sits here, just
+            right of the icon rail; it disappears whenever the menu is open
+            (the menu shows its own logo). */}
+        {!sidebarOpen && (
+          <>
+            <img src="/assets/truvara-logo-horizontal-compact.png" alt="Truvara" className="hidden md:block dark:md:hidden h-8 w-auto" />
+            <img src="/assets/truvara-logo-horizontal-compact-dark.png" alt="Truvara" className="hidden dark:md:block h-8 w-auto" />
+          </>
+        )}
+        {/* Phones only: from md up the collapsed icon rail has its own button.
+            (Notifications open as a full-width panel under the bar on phones,
+            since a 20rem dropdown from the bell ran off the left edge.) */}
         {!sidebarOpen && (
           <button
             onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
-            className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gold-300 dark:border-gold-500/40 bg-gold-50 dark:bg-gold-500/10 text-black dark:text-gold-200 shadow-sm hover:bg-brand-500 hover:border-brand-500 hover:text-gold-300 dark:hover:bg-brand-500 dark:hover:text-gold-300 active:scale-95 transition"
+            aria-label="Show menu"
+            title="Show menu"
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg border border-transparent text-black hover:bg-brand-50 hover:text-brand-700 dark:border-gold-500/40 dark:bg-gold-500/10 dark:text-gold-200 dark:shadow-sm dark:hover:bg-brand-500 dark:hover:border-brand-500 dark:hover:text-gold-300 active:scale-95 transition"
           >
-            <Bars3Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+            <PanelLeftOpen className="h-5 w-5" />
           </button>
         )}
+        {/* Phones: the tree logo beside the menu button. */}
+        <img src="/assets/truvara-icon.png" alt="Truvara" className="md:hidden ml-1 h-8 w-auto" />
       </div>
 
       {/* Page title/subtitle, desktop only -- mobile keeps its own centered
@@ -95,7 +113,7 @@ export default function TopBar({ sidebarOpen = true, setSidebarOpen = () => { },
           </button>
 
           {notificationsOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl z-50 flex flex-col max-h-[80vh] overflow-hidden">
+            <div className="fixed left-2 right-2 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl z-50 flex flex-col max-h-[70svh] sm:max-h-[80vh] overflow-hidden">
               <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
                 <h3 className="text-sm font-bold text-gray-800 dark:text-gray-100">Notifications</h3>
               </div>
@@ -132,11 +150,23 @@ export default function TopBar({ sidebarOpen = true, setSidebarOpen = () => { },
           )}
         </div>
 
-        <FeedbackWidget />
+        {/* Light/dark switch, moved here from the sidebar. */}
+        <div className="hidden md:block">
+          <SunMoonToggle theme={theme} onToggle={toggleTheme} />
+        </div>
+
+        {/* On phones its button is hidden; the profile menu opens it. */}
+        <FeedbackWidget open={feedbackOpen} onOpenChange={setFeedbackOpen} />
 
         {/* Account: avatar with initials, opening a menu with who is
             signed in, Settings shortcuts and Log out. */}
-        <ProfileMenu user={user} loadingAuth={loadingAuth} />
+        <ProfileMenu
+          user={user}
+          loadingAuth={loadingAuth}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenFeedback={() => setFeedbackOpen(true)}
+        />
       </div>
 
       <NotificationDetailsModal notification={selectedNotification} onClose={() => setSelectedNotification(null)} />

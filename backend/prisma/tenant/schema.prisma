@@ -186,6 +186,23 @@ model Transaction {
   @@schema("public")
 }
 
+// A company's own transaction categories, on top of the preset list in
+// src/services/categoryService.js. Transaction.category stays plain text
+// (no foreign key): removing a category leaves older transactions as they
+// were. Names are unique per company; case is compared in the application.
+model TransactionCategory {
+  id          String          @id @default(uuid())
+  companyId   String          @map("company_id")
+  name        String
+  type        TransactionType
+  createdById String          @map("created_by_id")
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  @@unique([companyId, name])
+  @@map("transaction_categories")
+  @@schema("public")
+}
+
 model Document {
   id            String   @id @default(uuid())
   companyId     String   @map("company_id")

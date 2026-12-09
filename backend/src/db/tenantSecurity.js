@@ -22,6 +22,8 @@ export const TENANT_TABLES = {
   decisions: ["SELECT", "INSERT", "UPDATE", "DELETE"],
   tasks: ["SELECT", "INSERT", "UPDATE", "DELETE"],
   transactions: ["SELECT", "INSERT", "UPDATE", "DELETE"],
+  // A company's own categories: added and removed, never edited.
+  transaction_categories: ["SELECT", "INSERT", "DELETE"],
   documents: ["SELECT", "INSERT", "UPDATE", "DELETE"],
   // A profile is corrected, never deleted, by the application.
   business_profiles: ["SELECT", "INSERT", "UPDATE"],

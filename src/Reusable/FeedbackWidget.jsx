@@ -20,8 +20,17 @@ const blankDraft = { area: FEEDBACK_AREAS[0], classification: "BUG", description
 // company it came from is never asked -- the backend takes that from the
 // authenticated session, since the user is already on that company's
 // workspace when they report something.
-export default function FeedbackWidget() {
-  const [open, setOpen] = useState(false);
+// open/onOpenChange (optional) let the Topbar open it from elsewhere -- on
+// phones its own button is hidden and "Report feedback" in the profile menu
+// opens it instead (as the bottom sheet).
+export default function FeedbackWidget({ open: controlledOpen, onOpenChange }) {
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = (value) => {
+    const next = typeof value === "function" ? value(open) : value;
+    if (onOpenChange) onOpenChange(next);
+    else setOwnOpen(next);
+  };
   const [draft, setDraft] = useState(blankDraft);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -29,12 +38,14 @@ export default function FeedbackWidget() {
   const { data: entries, setData: setEntries, loading } = useCachedResource(FEEDBACK_CACHE_KEY, fetchFeedback);
 
   useEffect(() => {
+    if (!open) return undefined;
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) setOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const handleChange = (field) => (e) => setDraft((d) => ({ ...d, [field]: e.target.value }));
 
@@ -64,16 +75,22 @@ export default function FeedbackWidget() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-gold-300 dark:border-gold-500/40 bg-gold-50 dark:bg-gold-500/10 text-black dark:text-gold-200 shadow-sm hover:bg-brand-500 hover:border-brand-500 hover:text-gold-300 dark:hover:bg-brand-500 dark:hover:text-gold-300 active:scale-95 transition"
+        className="hidden md:flex w-8 h-8 sm:w-9 sm:h-9 items-center justify-center rounded-full border border-gold-300 dark:border-gold-500/40 bg-gold-50 dark:bg-gold-500/10 text-black dark:text-gold-200 shadow-sm hover:bg-brand-500 hover:border-brand-500 hover:text-gold-300 dark:hover:bg-brand-500 dark:hover:text-gold-300 active:scale-95 transition"
         title="Report feedback"
       >
         <MessageSquarePlus className="h-4 w-4 sm:h-[1.125rem] sm:w-[1.125rem]" />
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl z-50 flex flex-col max-h-[80vh] overflow-hidden">
-          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+        <>
+        {/* Phones: slides up from the bottom of the screen as a sheet over a
+            dimmed backdrop (tap it to close). Larger screens: the dropdown. */}
+        <div className="sm:hidden fixed inset-0 z-40 bg-black/40" onClick={() => setOpen(false)} />
+        <div className="fixed inset-x-0 bottom-0 rounded-t-2xl max-h-[85svh] pb-[env(safe-area-inset-bottom)] sm:pb-0 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:mt-2 sm:w-96 sm:rounded-xl sm:max-h-[80vh] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-xl z-50 flex flex-col overflow-hidden">
+          <div className="sm:hidden mx-auto mt-2 h-1 w-10 rounded-full bg-gray-300 dark:bg-gray-600" aria-hidden="true" />
+          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 flex items-center justify-between">
             <h3 className="text-sm font-bold text-gray-800 dark:text-gray-100">Report Feedback</h3>
+            <button type="button" onClick={() => setOpen(false)} className="sm:hidden text-sm font-medium text-brand-600 dark:text-gold-400">Close</button>
           </div>
 
           <form onSubmit={handleSubmit} className="p-3 border-b border-gray-100 dark:border-gray-700 flex flex-col gap-2">
@@ -161,6 +178,7 @@ export default function FeedbackWidget() {
             )}
           </div>
         </div>
+        </>
       )}
     </div>
   );

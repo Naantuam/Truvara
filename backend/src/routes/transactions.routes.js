@@ -13,6 +13,7 @@ import {
   voidTransaction,
   getSummary,
 } from "../services/transactionService.js";
+import { CategoryError, listCategories, addCategory, removeCategory, MAX_CATEGORY_LENGTH } from "../services/categoryService.js";
 
 const router = Router();
 router.use(authenticate);
@@ -58,6 +59,46 @@ const dayParam = z
 const summaryQuerySchema = z
   .object({ from: dayParam, to: dayParam })
   .refine((q) => !q.from || !q.to || q.from <= q.to, "from must be on or before to");
+
+// Categories: the preset list plus the company's own. Anyone who can see
+// transactions can read the list; adding/removing is a company setting.
+// Must come before "/:id" or "categories" would be parsed as an id.
+const categorySchema = z.object({
+  name: z.string().trim().min(1, "Give the category a name.").max(MAX_CATEGORY_LENGTH, `Keep category names to ${MAX_CATEGORY_LENGTH} characters.`),
+  type: z.enum(["INCOME", "EXPENSE"]),
+});
+
+function handleCategoryError(err, res, next) {
+  if (err instanceof CategoryError) return res.status(err.status).json({ detail: err.message });
+  next(err);
+}
+
+router.get("/categories", requirePermission("finance:transaction:view"), async (req, res, next) => {
+  try {
+    res.json(await listCategories(req.user.tenantDb, req.user.companyId));
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/categories", requirePermission("admin:settings:manage"), async (req, res, next) => {
+  const parsed = categorySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ detail: parsed.error.issues[0]?.message || "Invalid category." });
+  try {
+    res.status(201).json(await addCategory(req.user.tenantDb, req.user, parsed.data));
+  } catch (err) {
+    handleCategoryError(err, res, next);
+  }
+});
+
+router.delete("/categories/:id", requirePermission("admin:settings:manage"), async (req, res, next) => {
+  try {
+    await removeCategory(req.user.tenantDb, req.user, req.params.id);
+    res.status(204).end();
+  } catch (err) {
+    handleCategoryError(err, res, next);
+  }
+});
 
 // Must come before "/:id" or "summary" would be parsed as an id.
 router.get("/summary", requirePermission("finance:transaction:view"), async (req, res, next) => {

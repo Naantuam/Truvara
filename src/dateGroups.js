@@ -32,11 +32,13 @@ export function whenLabel(value, now = new Date()) {
   return day.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 }
 
-// [{ label, items }] in the list's own order; consecutive items with the
-// same heading share a group.
+// [{ label, items }], newest group first. Items are sorted newest-first
+// before grouping, so each heading appears once even if the list arrives in
+// another order (a heading appearing twice also broke React's list keys).
 export function groupByWhen(items, getDate, now = new Date()) {
+  const sorted = [...(items || [])].sort((a, b) => new Date(getDate(b)) - new Date(getDate(a)));
   const groups = [];
-  for (const item of items || []) {
+  for (const item of sorted) {
     const label = whenLabel(getDate(item), now);
     const last = groups[groups.length - 1];
     if (last && last.label === label) last.items.push(item);

@@ -6,6 +6,7 @@ import SettingsRow from "./SettingsRow";
 import MemberRow from "./MemberRow";
 import AddMemberModal from "./AddMemberModal";
 import RemoveMemberModal from "./RemoveMemberModal";
+import CategoriesSettings from "./CategoriesSettings";
 import { CURRENCY_OPTIONS } from "../../currencyHelpers";
 import { logout } from "../../authSession";
 
@@ -114,14 +115,14 @@ export default function SettingsPage() {
     <div className="w-full h-full overflow-auto overscroll-contain bg-gray-50 dark:bg-gray-950 p-4 sm:p-6 flex flex-col gap-4 sm:gap-6">
       <div id="profile" className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5 scroll-mt-4">
         <div className="flex items-center gap-2 mb-2">
-          <User className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 dark:text-gray-400" />
-          <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">Profile</h2>
+          <User className="w-4 h-4 sm:w-5 sm:h-5 text-brand-500 dark:text-gold-400" />
+          <h2 className="text-sm sm:text-lg font-bold text-brand-600 dark:text-gold-300">Profile</h2>
         </div>
         <SettingsRow label="Full Name" value={user?.full_name} onSave={handleProfileSave} />
         <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-800">
           <div>
-            <p className="text-sm text-gray-900 dark:text-gray-100">Email</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{user?.email}</p>
+            <p className="text-sm font-bold text-gray-900 dark:text-gray-100">Email</p>
+            <p className="text-sm text-gray-900 dark:text-gray-200">{user?.email}</p>
           </div>
         </div>
         <SettingsRow label="Password" value="••••••••" linkTo="/security" />
@@ -129,16 +130,17 @@ export default function SettingsPage() {
 
       <div id="company" className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5 scroll-mt-4">
         <div className="flex items-center gap-2 mb-2">
-          <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 dark:text-gray-400" />
-          <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">Company</h2>
+          <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-brand-500 dark:text-gold-400" />
+          <h2 className="text-sm sm:text-lg font-bold text-brand-600 dark:text-gold-300">Company</h2>
         </div>
         {canManageCompany ? (
           <>
-            <SettingsRow label="Company Name" value={user?.company_name} onSave={handleCompanySave} />
+            <SettingsRow label="Company Name" value={user?.company_name} onSave={handleCompanySave} accent />
             <SettingsRow
               label="Reporting Currency"
               value={user?.company_currency || "NGN"}
               options={CURRENCY_OPTIONS}
+              accent
               onSave={handleCurrencySave}
             />
             {/* Owner-only, not shown to Manager/Team Member at all -- the API
@@ -147,6 +149,7 @@ export default function SettingsPage() {
             <SettingsRow
               label="Number of Employees"
               type="number"
+              accent
               value={user?.company_employee_count ?? ""}
               onSave={handleEmployeeCountSave}
             />
@@ -154,27 +157,30 @@ export default function SettingsPage() {
         ) : (
           <>
             <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-800">
-              <p className="text-sm text-gray-900 dark:text-gray-100">Company Name</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{user?.company_name}</p>
+              <p className="text-sm font-bold text-gray-900 dark:text-gray-100">Company Name</p>
+              <p className="text-sm font-semibold text-brand-400 dark:text-gold-300">{user?.company_name}</p>
             </div>
             <div className="flex items-center justify-between py-3">
-              <p className="text-sm text-gray-900 dark:text-gray-100">Reporting Currency</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{user?.company_currency || "NGN"}</p>
+              <p className="text-sm font-bold text-gray-900 dark:text-gray-100">Reporting Currency</p>
+              <p className="text-sm font-semibold text-brand-400 dark:text-gold-300">{user?.company_currency || "NGN"}</p>
             </div>
           </>
         )}
       </div>
 
+      {canManageCompany && <CategoriesSettings />}
+
       <div id="team" className="bg-white dark:bg-gray-900 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-y sm:border border-gray-200 dark:border-gray-800 sm:shadow-sm p-4 sm:p-5 scroll-mt-4">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500 dark:text-gray-400" />
-            <h2 className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100">Team Members</h2>
+            <Users className="w-4 h-4 sm:w-5 sm:h-5 text-brand-500 dark:text-gold-400" />
+            <h2 className="text-sm sm:text-lg font-bold text-brand-600 dark:text-gold-300">Team Members</h2>
           </div>
           {canManageUsers && (
             <button
+              type="button"
               onClick={() => setAddOpen(true)}
-              className="bg-brand-600 text-white text-sm font-medium rounded-lg px-4 py-2 hover:bg-brand-700 transition-colors"
+              className="bg-brand-500 text-white dark:text-gold-200 text-sm font-semibold rounded-lg px-4 py-2 shadow-sm hover:bg-brand-600 active:scale-95 transition"
             >
               Add Member
             </button>
@@ -182,11 +188,11 @@ export default function SettingsPage() {
         </div>
 
         {loadingMembers ? (
-          <div className="flex items-center justify-center gap-2 py-6 text-gray-400 dark:text-gray-500">
+          <div className="flex items-center justify-center gap-2 py-6 text-gray-900 dark:text-gray-200">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading team...
           </div>
         ) : members.length === 0 ? (
-          <p className="text-sm text-gray-400 dark:text-gray-500 py-6 text-center">No team members found.</p>
+          <p className="text-sm text-gray-900 dark:text-gray-200 py-6 text-center">No team members found.</p>
         ) : canManageUsers ? (
           <div>
             {members.map((m) => (
@@ -206,10 +212,10 @@ export default function SettingsPage() {
             {members.map((m) => (
               <div key={m.id} className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-800 last:border-0">
                 <div>
-                  <p className="text-sm text-gray-900 dark:text-gray-100">{m.fullName}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{m.email}</p>
+                  <p className="text-sm font-bold text-gray-900 dark:text-gray-100">{m.fullName}</p>
+                  <p className="text-xs text-gray-900 dark:text-gray-200">{m.email}</p>
                 </div>
-                <span className="text-xs font-medium text-gray-500 dark:text-gray-400">{m.role}</span>
+                <span className="text-xs font-semibold px-2 py-1 rounded-full bg-brand-50 text-brand-600 dark:bg-gold-500/10 dark:text-gold-300">{m.role}</span>
               </div>
             ))}
           </div>

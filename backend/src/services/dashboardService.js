@@ -22,6 +22,8 @@ const ACTION_DESCRIPTIONS = {
   "transaction.approved": "approved a transaction",
   "transaction.rejected": "rejected a transaction",
   "transaction.voided": "voided a transaction",
+  "category.added": "added a transaction category",
+  "category.removed": "removed a transaction category",
   "member.removed": "removed a team member",
   "member.invited": "invited a team member",
   "member.invite_revoked": "withdrew an invitation",
